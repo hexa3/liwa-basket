@@ -1,0 +1,20 @@
+// Cache the app so producer pages open even on weak festival signal.
+var CACHE = 'liwa-basket-v1';
+var FILES = ['./', 'index.html', 'style.css', 'catalog.js', 'core.js', 'qr.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+  self.skipWaiting();
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }));
+});
+// Network first, so catalogue changes reach phones as soon as they are online.
+self.addEventListener('fetch', function (e) {
+  e.respondWith(fetch(e.request).then(function (r) {
+    var copy = r.clone();
+    caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+    return r;
+  }).catch(function () { return caches.match(e.request); }));
+});

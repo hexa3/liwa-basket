@@ -1,0 +1,10 @@
+{
+  "name": "liwa-basket",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lets festival visitors reorder from Liwa producers after the festival ends",
+  "scripts": {
+    "test": "node --test",
+    "start": "cd app && python3 -m http.server 8000"
+  }
+}
