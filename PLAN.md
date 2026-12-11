@@ -6,15 +6,15 @@ Three links are missing: contact, an online shop and delivery. We add all three 
 2. Reorder from home: the visitor reopens the page any time, picks products and sends the order on WhatsApp. Price, delivery fee and date are shown up front; pay on delivery. Fresh items that would spoil on the trip are hidden automatically.
 3. Weekly Liwa Run: young people from Liwa run the hub. Every order message carries a machine-readable line, so the hub pastes the chat into the app and gets the packing list per producer, drops per emirate and each packer's and runner's pay. One trip a week makes delivery affordable.
 
-Built (working prototype in the repo): producer pages, WhatsApp connect and order, QR cards, hub inbox, run planner, results dashboard, offline support, tests.
+Built: Arabic/English producer pages, WhatsApp connect and order, QR cards, hub inbox, run planner, results and evidence report, user test log, tests.
 
-Pilot:
-- 11-14 Dec: sign up 6-8 producers from Liwa and Mezaira'a; enter real products and prices; print cards; recruit 3-4 young packers and runners.
-- 15 Dec-2 Jan: cards on stalls; count visitors connected per producer.
-- 3 Jan to demo day: weekly Liwa Runs to Abu Dhabi, Al Ain and Dubai.
+Pilot (official dates: Milestone 3 on 15 Dec, final submission 19 Dec, demo day 26 Dec):
+- 11-13 Dec: sign up 6-8 producers from Liwa and Mezaira'a; real products and prices; cards on stalls; first user tests.
+- 17 Dec: Liwa Run 1 to Abu Dhabi, Al Ain and Dubai. 24 Dec: Run 2.
+- 19 Dec: evidence report from the app.
 
-What we measure (dashboard, from real orders): visitors connected at stalls, customers who order after 2 Jan, number and AED value of repeat orders, share of connected visitors who reorder, and what young people earned.
+A repeat order is an order from a visitor we met at a stall, placed from home at least a day after the visit, so proof exists before judging. We measure visitors connected, repeat orders and their AED value, the share who reorder, and what young people earned.
 
-Targets: 300 visitors connected, 40 repeat orders, AED 4,000 in repeat sales, at least 3 completed runs.
+Targets by demo day: 300 visitors connected, 40 repeat orders, AED 4,000 in repeat sales.
 
 After: producers keep their customer list; the hub becomes a year-round youth business for Al Dhafra.

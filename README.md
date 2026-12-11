@@ -1,82 +1,114 @@
 # Liwa Basket سلة ليوا
 
-**Tatweer Hackathon · Track 2: Community**
+**Tatweer Hackathon · Track 2: Community · "From visitors to opportunity"**
+
+**Live app:** https://hexa3.github.io/liwa-basket/app/
 
 For three weeks of Liwa International Festival (11 Dec 2026 to 2 Jan 2027), home producers from Liwa and Mezaira'a meet more new customers than in months of normal trading. Then the visitors drive home to Abu Dhabi and Dubai, and most of that value leaves with them: many products carry no contact details, few producers have an online shop, and delivery from Liwa is hard to arrange.
 
-Liwa Basket keeps the link alive after 2 January, using tools every visitor already has: a phone camera and WhatsApp.
+Liwa Basket keeps the link alive, using what every visitor already has: a phone camera and WhatsApp.
+
+## Two-minute tour for judges
+
+1. Open the [live app](https://hexa3.github.io/liwa-basket/app/) and press **Results**, then **Load demo data**. This fills the hub with an invented first week of the pilot, labelled as demo on every screen.
+2. **Results** shows the funnel from stall visit to reorder, day by day. **Report** is the one-page evidence report we submit.
+3. As a visitor: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp. The hub number is a placeholder until the pilot, so the message goes nowhere yet.
+4. As the hub: **Inbox** imports the order you just sent (the "sent from this device" button), **Liwa Run** gives the packing list, the drops by emirate and the youth pay.
+5. **Stall cards** are the printable QR cards that start it all.
+
+## Who in Al Dhafra gains, and what they gain
+
+| Who | What they gain |
+|---|---|
+| **Producers** in Liwa and Mezaira'a | Sales after the visitor leaves, a customer list they keep, and no website, fees or delivery headaches. They receive the full product price. |
+| **Young people of Liwa** | Paid work running the hub: AED 5 per parcel packed, AED 10 per drop delivered, plus a business they can keep running after the festival. |
+| **The region** | Customers in Abu Dhabi, Dubai and Al Ain who keep buying from Al Dhafra all year. |
 
 ## How it works
 
 ```
- STALL                         HOME (Abu Dhabi, Dubai…)             LIWA HUB (young people of Liwa)
- ─────                         ────────────────────────             ───────────────────────────────
- QR card on the stall    ──►   producer page, saved                 paste WhatsApp chat into the inbox
- QR sticker on products        "Order again" any time         ──►   confirm with producer
- scan → save → WhatsApp        order sent on WhatsApp               weekly Liwa Run: packing list,
- hub gets name + number        pay on delivery                      drops per emirate, youth pay
+ STALL                          HOME (Abu Dhabi, Dubai…)          LIWA HUB (young people of Liwa)
+ QR card on the stall     ──►   producer page, saved              paste the WhatsApp chat into the inbox
+ QR sticker on products         "Order again" any time      ──►   confirm with the producer
+ scan → save → WhatsApp         order sent on WhatsApp            weekly Liwa Run: packing list,
+ hub gets name + number         pay on delivery                   drops per emirate, youth pay
 ```
 
-1. **Connect at the stall.** Each producer gets a printed QR card and small QR stickers for their packs. Scanning opens the producer's page (story, products, prices). The visitor taps **Save** and WhatsApp opens with a short message to the Liwa Basket hub. Pressing send gives the hub their name, emirate and number. No app, no account, no password. Visitors who prefer not to scan can be added by the stall helper.
-2. **Reorder from home.** The page stays on the visitor's phone under **My producers**. They choose quantities and send the order on WhatsApp. The delivery fee, total and the date the next run leaves Liwa are shown before they send. Payment is on delivery. Products that would spoil on the trip (fresh luqaimat, khameer bread) are hidden automatically using each product's shelf life.
-3. **The weekly Liwa Run.** A small team of young people from Liwa runs the hub phone. Every message ends with a machine-readable line (`#LB1|O|LB-7K2QX|P02|…`), so the hub selects the chat, pastes it into the **Inbox** and the orders appear. Importing the same messages twice adds nothing. The **Liwa Run** screen gives the packing list per producer, drops grouped by emirate with the cash to collect, and what each packer and runner earns. One consolidated trip a week makes delivery from Liwa affordable.
+1. **Connect at the stall.** Each producer gets a printed QR card and small QR stickers for their packs. Scanning opens the producer's page in Arabic or English. The visitor taps **Save**, WhatsApp opens with a short message to the hub, and pressing send gives the hub their name, emirate and number. No app, no account, no password. Visitors who'd rather not scan are added by a stall helper.
+2. **Reorder from home.** The page stays on the visitor's phone under **My producers**. They pick quantities with + and − buttons, see the delivery fee, total and the day the next run leaves Liwa, and send the order on WhatsApp in their language. Payment is on delivery. Products that would spoil on the trip are hidden automatically, based on each product's shelf life.
+3. **The weekly Liwa Run.** Every message ends with a machine-readable line (`#LB1|O|LB-7K2QX|P02|…`). The hub selects the chat, pastes it into the **Inbox**, and the orders appear. Importing the same messages twice adds nothing, and order references carry a check symbol, so corrupted ones are rejected. **Liwa Run** gives the packing list per producer, drops grouped by emirate with the cash to collect, and what each packer and runner earns.
 
 ### Why WhatsApp is the backend
 
-Visitors in the UAE already use WhatsApp, so it adds no friction. It also means the pilot needs **no server, no database and no payment gateway**: the app is static files on GitHub Pages, and every connection and order is a message the hub can read, search and answer. Order references carry a check symbol, so a corrupted or hand-edited reference is rejected on import.
+Visitors in the UAE already use WhatsApp, so there's nothing new to learn. It also means the pilot needs no server, no database and no payment gateway: the app is static files on GitHub Pages, and every connection and order is a real message the hub can read, search and answer. Every number on the Results screen traces back to a chat.
 
-## What we measure
+## Proof that it works
 
-The **Results** screen computes the pilot metrics from real orders:
+The challenge asks for "real repeat orders from real customers". Judging happens 21 to 23 December, before the festival closes on 2 January, so we measure what matters before then.
 
-| Metric | Meaning |
+**A repeat order is an order from a visitor we met at a stall, placed from home at least 24 hours after that visit.** Most visitors come for a weekend, so someone met on Friday who orders from Abu Dhabi on Tuesday is exactly the customer the challenge describes.
+
+| Measure | Where |
 |---|---|
-| Visitors connected | Unique visitors who saved a producer at a stall or from a pack sticker (`?src=stall` / `?src=pack`) |
-| Customers ordering after 2 Jan | Repeat customers, the headline number |
-| Repeat orders and AED value | Orders placed after the festival closed, product value only (delivery fees excluded) |
-| Reorder rate | Share of connected visitors who ordered again |
-| Ordered 2+ times | Customers who came back more than once |
-| Paid to Liwa youth | Packing and delivery pay from completed runs |
+| Visitors connected at stalls, by source (card, sticker, helper) | Results |
+| Repeat orders, their AED value, and how many were delivered | Results, Report |
+| Reorder rate and median days from visit to reorder | Results |
+| Results per producer, and where orders went | Results |
+| Paid to young people of Liwa, per run | Liwa Run, Report |
+| Real-person test sessions: task, result, quote, what we changed | User tests, Report |
 
-Also shown: orders per week with the festival close marked, results per producer, and where connections came from (stall card, pack sticker, stall helper).
+**Targets by demo day (26 Dec):** 300 visitors connected, 40 repeat orders, AED 4,000 in repeat sales, 2 completed Liwa Runs.
 
-Targets for the pilot: 300 visitors connected, 40 repeat orders, AED 4,000 of repeat sales, 3+ completed runs. See [docs/pilot-plan.md](docs/pilot-plan.md).
+Plans: [pilot plan](docs/pilot-plan.md) · [user testing guide](docs/testing-guide.md)
 
-## Run it
+## Schedule
 
-No build step and no dependencies.
+| Date | Milestone |
+|---|---|
+| 11–13 Dec | Producers signed up, cards printed, first weekend at the stalls, first user tests |
+| 15 Dec | Milestone 3: working core tested with real people |
+| 17 Dec | Liwa Run 1 |
+| 19 Dec | Final submission: evidence report, data, photos |
+| 24 Dec | Liwa Run 2 |
+| 26 Dec | Demo day, Mezaira'a |
+
+## Run it locally
+
+No build step and no runtime dependencies.
 
 ```sh
 cd app && python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-- Visitor view: **Producers** → pick one → **Save** or **Order**.
-- Team view: **Inbox**, **Liwa Run**, **Stall cards** (printable), **Results**.
-- Sample data: **Data → Load demo hub data**. Demo data and the sample catalogue are labelled on every screen.
-- On one device, orders you send as a visitor can be pulled into the hub with **Import message(s) sent from this device (demo)**.
+Tests (Node 18+). `npm install` adds jsdom and jsQR, used only by the tests, to drive the real page in a simulated browser and scan the printed QR codes:
 
-Tests (Node 18+): `npm test`
+```sh
+npm install
+npm test
+```
 
 ## Setting up the real pilot
 
-Edit `app/catalog.js`: set `hubWhatsApp` to the hub's number, replace the sample producers with the real ones (names, Arabic names, WhatsApp, products, prices, shelf life) and set `sample: false`. Deploy the `app/` folder to GitHub Pages, open **Stall cards** and print. The QR codes point at wherever the app is hosted.
+Edit `app/catalog.js`: set `hubWhatsApp` to the hub's number, replace the sample producers with the real ones (names in English and Arabic, products, prices, shelf life) and set `sample: false`. Push, then open **Stall cards** and print. The QR codes point at wherever the app is hosted.
 
 ## Files
 
 ```
-app/index.html      shell and navigation
-app/app.js          screens: producers, producer page, order, my producers, inbox, run, cards, results, data
-app/core.js         pure logic: pricing, shelf life, run dates, WhatsApp messages, import, run lists, metrics
-app/qr.js           QR encoder (byte mode, level M, versions 1–10), no dependencies
-app/catalog.js      producers, products, delivery fees, youth pay rates
-test/core.test.js   tests for core.js and qr.js
-docs/pilot-plan.md  pilot plan, roles, economics, privacy
-PLAN.md             plan as submitted for check-in 2
+app/index.html       shell and navigation
+app/app.js           screens: visitor (Arabic/English), inbox, run, cards, results, user tests, report, data
+app/core.js          pure logic: pricing, shelf life, run dates, WhatsApp messages, import, run lists, metrics
+app/qr.js            QR encoder written for this project (byte mode, level M, versions 1–10)
+app/catalog.js       producers, products, delivery fees, youth pay rates
+test/core.test.js    unit tests for core.js and qr.js
+test/ui.test.js      end-to-end tests of the real page, including scanning every stall card QR code
+docs/                pilot plan, user testing guide
+PLAN.md              the plan
 ```
 
-The QR encoder was checked by rendering codes for versions 1–10 (including Arabic text) and decoding them with an independent decoder.
+## Changes since check-in 2
 
-## Status
-
-Prototype complete. Producer sign-up starts 11 Dec 2026. Real results will be added here.
+- Repeat orders now measured from the day after the visit, not after 2 January, so the proof exists before judging.
+- Visitor screens in Arabic and English, with Arabic WhatsApp orders.
+- User test log and a one-page evidence report for judges.
+- End-to-end tests of the real page.

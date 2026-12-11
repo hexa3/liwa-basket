@@ -1,6 +1,8 @@
 # Pilot plan: Liwa Basket at Liwa Village
 
-Goal: show real repeat orders from real customers after the festival ends on 2 January 2027.
+Goal: show real repeat orders from real customers, placed from home after their visit, **before the final submission on 19 December 2026**, and more by demo day on 26 December.
+
+Why not wait for the festival to end? Judging happens 21 to 23 December, before the festival closes on 2 January. Most visitors come for a weekend and drive home, so a visitor met on Friday 11 December who orders from Abu Dhabi on Tuesday 15 December is exactly the repeat customer the challenge is about. A **repeat order** is therefore an order from a visitor we met at a stall, placed at least 24 hours after that visit.
 
 ## Who
 
@@ -13,12 +15,19 @@ Goal: show real repeat orders from real customers after the festival ends on 2 J
 
 ## Timeline
 
+Official dates: Milestone 3 (working core tested with at least 2 real people) **15 Dec**; final submission (working MVP and all proof) **19 Dec**; Track 2 demo day **26 Dec** in Mezaira'a.
+
 | Dates | Step |
 |---|---|
-| 11–14 Dec | Walk Liwa Village, explain the idea, sign up producers who agree. Photograph products, record prices and shelf life. Fill in `catalog.js`. Print stall cards and stickers. Recruit the hub team. |
-| 15 Dec–2 Jan | Cards on stalls, stickers on packs. Stall helpers on Thursday to Saturday evenings. Import connections daily. Orders during the festival are delivered too: they test the run early. |
-| 3 Jan → demo day | Weekly Liwa Run every Thursday. One WhatsApp message per connected visitor in the first week ("Liwa Basket is now delivering, here is your producer's page"), only to those who agreed. |
-| Demo day | Results screen with real numbers, real orders in the hub chat, a producer and a runner available to speak. |
+| Fri 11 – Sat 12 Dec | Walk Liwa Village, sign up 6–8 producers who agree. Record products, prices, shelf life, and an Arabic name for each. Fill in `catalog.js`, set the hub WhatsApp number, deploy. Print stall cards and stickers. |
+| Fri 11 – Sun 13 Dec | First weekend at the stalls: cards out, stall helpers on in the evenings. Run user tests with at least 2 visitors and 2 producers (see [testing-guide.md](testing-guide.md)). Import connections every night. |
+| Mon 14 Dec | Message every connected visitor once: "Liwa Basket now delivers, here is your producer's page". |
+| **Tue 15 Dec** | **Milestone 3**: working core plus the user test log. |
+| Thu 17 Dec | **Liwa Run 1**: collect from producers in the morning, deliver to Abu Dhabi, Al Ain and Dubai. |
+| Fri 18 – Sat 19 Dec | Second weekend at the stalls. More connections, more tests. |
+| **Sat 19 Dec** | **Final submission**: print the evidence report from the app (Results → Evidence report), export CSVs, add photos. |
+| Thu 24 Dec | **Liwa Run 2**. |
+| **Sat 26 Dec** | **Demo day**: updated report, a producer and a runner on stage, a live order sent from the audience. |
 
 ## Economics of one run
 
@@ -39,9 +48,10 @@ The run is designed to break even on delivery fees alone, so the producers keep 
 Everything comes from the hub's imported WhatsApp messages, which carry a timestamp and a source tag:
 
 - **Connections**: unique visitor and producer pairs, by source (stall card, pack sticker, stall helper).
-- **Repeat orders**: orders timestamped after 2 Jan 2027 23:59 UAE time, not cancelled.
+- **Repeat orders**: orders from a stall-connected visitor placed at least 24 hours after their first stall visit, not cancelled. Orders after the festival closes (2 Jan) are reported separately for the record.
 - **Repeat value**: product value of those orders, delivery excluded.
-- **Reorder rate**: visitors connected at the festival who later ordered, divided by all visitors connected.
+- **Reorder rate**: connected visitors who placed a repeat order, divided by all connected visitors.
+- **Time to reorder**: median days from stall visit to repeat order.
 - **Youth earnings**: pay recorded for each completed run.
 
 Each order is confirmed by WhatsApp with the customer and delivered, so every number on the Results screen can be traced to a real chat.
@@ -57,7 +67,7 @@ Each order is confirmed by WhatsApp with the customer and delivered, so every nu
 
 | Risk | Plan |
 |---|---|
-| Visitors scan but never order | Pack stickers bring them back when the product runs out; one reminder message after the festival. |
+| Visitors scan but never order | Pack stickers bring them back when the product runs out; one message on 14 Dec when deliveries start. |
 | Producer runs out of stock | Hub confirms each order with the producer before the run; customers told the same day. |
 | Too few orders for a run | Courier handover from Mezaira'a, or two-weekly runs to farther emirates. |
 | Food safety | Only sealed, shelf-stable products travel; anything with a short shelf life is stall-only automatically. |
