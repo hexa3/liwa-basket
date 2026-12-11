@@ -5,13 +5,16 @@
   'use strict';
 
   var DAY = 24 * 3600 * 1000;
-  // Festival ends 2 Jan 2027, 23:59 Gulf time (UTC+4). Orders after this are "after the festival".
+  // Festival ends 2 Jan 2027, 23:59 Gulf time (UTC+4). Reported separately; the headline
+  // "repeat order" metric does not wait for it (see metrics()).
   var FESTIVAL_END = Date.UTC(2027, 0, 2, 19, 59, 59);
 
   var EMIRATES = {
     ADH: 'Al Dhafra', AUH: 'Abu Dhabi city', AAN: 'Al Ain', DXB: 'Dubai',
     SHJ: 'Sharjah', AJM: 'Ajman', UAQ: 'Umm Al Quwain', RAK: 'Ras Al Khaimah', FUJ: 'Fujairah'
   };
+
+  var EMIRATES_AR = { ADH: 'الظفرة', AUH: 'مدينة أبوظبي', AAN: 'العين', DXB: 'دبي', SHJ: 'الشارقة', AJM: 'عجمان', UAQ: 'أم القيوين', RAK: 'رأس الخيمة', FUJ: 'الفجيرة' };
 
   var ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   function checkChar(body) {
@@ -67,7 +70,7 @@
       var pr = product(p, id);
       if (!pr) { problems.push('unknown product ' + id); return; }
       if (!canShip(pr, daysToDelivery || 0)) { problems.push(pr.name + ' cannot travel that far fresh'); return; }
-      lines.push({ id: id, name: pr.name, unit: pr.unit, qty: qty, price: pr.price, total: qty * pr.price });
+      lines.push({ id: id, name: pr.name, nameAr: pr.nameAr, unit: pr.unit, qty: qty, price: pr.price, total: qty * pr.price });
       subtotal += qty * pr.price;
     });
     var fees = catalog.settings.deliveryFees;
@@ -85,12 +88,22 @@
       ['#LB1', 'C', clean(c.producer), clean(c.name), clean(c.phone), clean(c.emirate), clean(c.source || 'stall'), c.at].join('|');
   }
 
-  function orderMessage(o, priced, producerName) {
-    var lines = ['Liwa Basket order ' + o.ref, 'From: ' + producerName];
-    priced.lines.forEach(function (l) { lines.push(l.qty + ' × ' + l.name + ' (' + l.unit + ') = AED ' + l.total); });
-    lines.push('Delivery to ' + (EMIRATES[o.emirate] || o.emirate) + (o.area ? ', ' + o.area : '') + ': AED ' + priced.delivery);
-    lines.push('Total: AED ' + priced.total + ' (pay on delivery)');
-    lines.push('Name: ' + o.name);
+  /** Human-readable order for WhatsApp (English or Arabic) plus the machine line the hub imports. */
+  function orderMessage(o, priced, producerName, lang) {
+    var lines;
+    if (lang === 'ar') {
+      lines = ['طلب سلة ليوا ' + o.ref, 'من: ' + producerName];
+      priced.lines.forEach(function (l) { lines.push(l.qty + ' × ' + (l.nameAr || l.name) + ' (' + l.unit + ') = ' + l.total + ' درهم'); });
+      lines.push('التوصيل إلى ' + (EMIRATES_AR[o.emirate] || o.emirate) + (o.area ? '، ' + o.area : '') + ': ' + priced.delivery + ' درهم');
+      lines.push('المجموع: ' + priced.total + ' درهم (الدفع عند الاستلام)');
+      lines.push('الاسم: ' + o.name);
+    } else {
+      lines = ['Liwa Basket order ' + o.ref, 'From: ' + producerName];
+      priced.lines.forEach(function (l) { lines.push(l.qty + ' × ' + l.name + ' (' + l.unit + ') = AED ' + l.total); });
+      lines.push('Delivery to ' + (EMIRATES[o.emirate] || o.emirate) + (o.area ? ', ' + o.area : '') + ': AED ' + priced.delivery);
+      lines.push('Total: AED ' + priced.total + ' (pay on delivery)');
+      lines.push('Name: ' + o.name);
+    }
     var items = priced.lines.map(function (l) { return l.id + ':' + l.qty; }).join(',');
     lines.push(['#LB1', 'O', o.ref, clean(o.producer), clean(o.name), clean(o.phone), clean(o.emirate), clean(o.area), items, o.at].join('|'));
     return lines.join('\n');
@@ -197,39 +210,57 @@
     return orders.length * settings.payPerParcel + stops * settings.payPerStop;
   }
 
-  /** Pilot metrics. "Repeat" = an order placed after the festival ended. */
-  function metrics(db, now, end) {
-    end = end || FESTIVAL_END;
+  /** UAE calendar date (YYYY-MM-DD) of a timestamp. */
+  function uaeDay(t) { return new Date(t + 4 * 3600 * 1000).toISOString().slice(0, 10); }
+
+  /**
+   * Pilot metrics.
+   * A "repeat order" is an order from a visitor we connected with at a stall, placed at least
+   * `gapHours` (default 24) after that first stall contact: they have gone home and come back.
+   * This can be measured during the festival, so the proof exists before judging.
+   */
+  function metrics(db, now, opts) {
+    opts = opts || {};
+    var gap = (opts.gapHours == null ? 24 : opts.gapHours) * 3600 * 1000;
     var live = db.orders.filter(function (o) { return o.status !== 'cancelled'; });
-    var after = live.filter(function (o) { return o.at > end; });
-    var connected = {};
-    db.connections.forEach(function (c) { if (c.source !== 'order') connected[c.customer] = true; });
-    var nConnected = Object.keys(connected).length;
+    var firstContact = {};
+    db.connections.forEach(function (c) {
+      if (c.source === 'order') return;
+      if (firstContact[c.customer] == null || c.at < firstContact[c.customer]) firstContact[c.customer] = c.at;
+    });
+    var nConnected = Object.keys(firstContact).length;
+    var repeat = live.filter(function (o) { return firstContact[o.customer] != null && o.at - firstContact[o.customer] >= gap; });
     var repeaters = {};
-    after.forEach(function (o) { repeaters[o.customer] = (repeaters[o.customer] || 0) + 1; });
-    var repeatFromStall = Object.keys(repeaters).filter(function (id) { return connected[id]; }).length;
+    repeat.forEach(function (o) { repeaters[o.customer] = (repeaters[o.customer] || 0) + 1; });
     var byProducer = {};
     function bp(code) { return byProducer[code] = byProducer[code] || { producer: code, connections: 0, ordersAfter: 0, valueAfter: 0, customersAfter: {} }; }
     db.connections.forEach(function (c) { if (c.source !== 'order') bp(c.producer).connections++; });
-    after.forEach(function (o) { var b = bp(o.producer); b.ordersAfter++; b.valueAfter += o.subtotal; b.customersAfter[o.customer] = 1; });
-    var weeks = {};
-    live.forEach(function (o) {
-      var w = Math.floor((o.at - end) / (7 * DAY)); // week 0 = first week after the festival
-      weeks[w] = weeks[w] || { week: w, orders: 0, value: 0 };
-      weeks[w].orders++; weeks[w].value += o.subtotal;
-    });
-    var delivered = live.filter(function (o) { return o.status === 'delivered'; });
+    repeat.forEach(function (o) { var b = bp(o.producer); b.ordersAfter++; b.valueAfter += o.subtotal; b.customersAfter[o.customer] = 1; });
+    var days = {};
+    function day(t) { var k = uaeDay(t); return days[k] = days[k] || { day: k, connections: 0, orders: 0, value: 0 }; }
+    db.connections.forEach(function (c) { if (c.source !== 'order') day(c.at).connections++; });
+    repeat.forEach(function (o) { var d = day(o.at); d.orders++; d.value += o.subtotal; });
+    var delivered = repeat.filter(function (o) { return o.status === 'delivered'; });
+    var hours = repeat.map(function (o) { return (o.at - firstContact[o.customer]) / 3600000; }).sort(function (a, b) { return a - b; });
+    var emirates = {};
+    repeat.forEach(function (o) { emirates[o.emirate] = (emirates[o.emirate] || 0) + 1; });
     return {
       connected: nConnected,
-      ordersAfter: after.length,
-      valueAfter: after.reduce(function (s, o) { return s + o.subtotal; }, 0),
+      ordersAfter: repeat.length,
+      valueAfter: repeat.reduce(function (s, o) { return s + o.subtotal; }, 0),
+      deliveredAfter: delivered.length,
+      deliveredValue: delivered.reduce(function (s, o) { return s + o.subtotal; }, 0),
       customersAfter: Object.keys(repeaters).length,
       customersOrderingTwice: Object.keys(repeaters).filter(function (k) { return repeaters[k] >= 2; }).length,
-      conversion: nConnected ? repeatFromStall / nConnected : 0,
-      delivered: delivered.length,
+      conversion: nConnected ? Object.keys(repeaters).length / nConnected : 0,
+      medianDaysToReorder: hours.length ? hours[Math.floor(hours.length / 2)] / 24 : NaN,
+      ordersAfterFestival: live.filter(function (o) { return o.at > FESTIVAL_END; }).length,
+      outsideDhafra: repeat.filter(function (o) { return o.emirate !== 'ADH'; }).length,
+      emirates: emirates,
       youthEarnings: db.runs.reduce(function (s, r) { return s + (r.pay || 0); }, 0),
+      runs: db.runs.length,
       byProducer: Object.keys(byProducer).map(function (k) { var b = byProducer[k]; b.customersAfter = Object.keys(b.customersAfter).length; return b; }),
-      weeks: Object.keys(weeks).map(function (k) { return weeks[k]; }).sort(function (a, b) { return a.week - b.week; })
+      days: Object.keys(days).sort().map(function (k) { return days[k]; })
     };
   }
 
@@ -239,11 +270,11 @@
   }
 
   var api = {
-    DAY: DAY, FESTIVAL_END: FESTIVAL_END, EMIRATES: EMIRATES,
+    DAY: DAY, FESTIVAL_END: FESTIVAL_END, EMIRATES: EMIRATES, EMIRATES_AR: EMIRATES_AR,
     orderRef: orderRef, validRef: validRef, producer: producer, product: product, canShip: canShip,
     nextRun: nextRun, priceOrder: priceOrder, connectMessage: connectMessage, orderMessage: orderMessage,
     parseMessages: parseMessages, normPhone: normPhone, waLink: waLink, ingest: ingest,
-    packingList: packingList, dropList: dropList, runnerPay: runnerPay, metrics: metrics, toCSV: toCSV
+    packingList: packingList, dropList: dropList, runnerPay: runnerPay, metrics: metrics, uaeDay: uaeDay, toCSV: toCSV
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LBCore = api;

@@ -99,23 +99,35 @@ test('run lists and pay', () => {
   assert.strictEqual(C.runnerPay(CAT.settings, orders, 2), 3 * 5 + 2 * 10);
 });
 
-test('metrics count only orders after the festival as repeat', () => {
+test('repeat orders are orders placed from home, a day or more after the stall visit', () => {
   const hub = emptyHub();
-  const before = C.FESTIVAL_END - C.DAY, after = C.FESTIVAL_END + 3 * C.DAY;
+  const visit = Date.UTC(2026, 11, 12, 14); // Sat 12 Dec, 18:00 UAE, at the stall
+  const H = 3600 * 1000;
   C.ingest(hub, CAT, [
-    { kind: 'connect', producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', source: 'stall', at: before - 5 * C.DAY },
-    { kind: 'connect', producer: 'P02', name: 'B', phone: '971500000202', emirate: 'AUH', source: 'stall', at: before - 5 * C.DAY },
-    { kind: 'order', ref: C.orderRef(), producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', area: '', items: { k1: 1 }, at: before },
-    { kind: 'order', ref: C.orderRef(), producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', area: '', items: { k1: 2 }, at: after },
-    { kind: 'order', ref: C.orderRef(), producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', area: '', items: { k2: 1 }, at: after + 7 * C.DAY }
-  ], after);
-  const m = C.metrics(hub, after + 10 * C.DAY);
+    { kind: 'connect', producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', source: 'stall', at: visit },
+    { kind: 'connect', producer: 'P02', name: 'B', phone: '971500000202', emirate: 'DXB', source: 'pack', at: visit },
+    // same evening, still in Liwa: not a repeat
+    { kind: 'order', ref: C.orderRef(), producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', area: '', items: { k1: 1 }, at: visit + 2 * H },
+    // from home three and ten days later: repeats
+    { kind: 'order', ref: C.orderRef(), producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', area: '', items: { k1: 2 }, at: visit + 72 * H },
+    { kind: 'order', ref: C.orderRef(), producer: 'P01', name: 'A', phone: '971500000201', emirate: 'AUH', area: '', items: { k2: 1 }, at: visit + 240 * H },
+    // someone who never met us at a stall: a customer, but not a repeat
+    { kind: 'order', ref: C.orderRef(), producer: 'P03', name: 'Z', phone: '971500000299', emirate: 'AUH', area: '', items: { b1: 1 }, at: visit + 100 * H }
+  ], visit);
+  hub.orders[1].status = 'delivered';
+  const m = C.metrics(hub, visit + 300 * H);
   assert.strictEqual(m.connected, 2);
   assert.strictEqual(m.ordersAfter, 2);
   assert.strictEqual(m.valueAfter, 80 + 25);
+  assert.strictEqual(m.deliveredAfter, 1);
   assert.strictEqual(m.customersAfter, 1);
   assert.strictEqual(m.customersOrderingTwice, 1);
   assert.strictEqual(m.conversion, 0.5);
+  assert.strictEqual(m.outsideDhafra, 2);
+  assert.ok(Math.abs(m.medianDaysToReorder - 10) < 1e-9);
+  assert.deepStrictEqual(m.days.map(d => d.day), ['2026-12-12', '2026-12-15', '2026-12-22']);
+  // a shorter gap counts the same-evening order too
+  assert.strictEqual(C.metrics(hub, visit + 300 * H, { gapHours: 1 }).ordersAfter, 3);
 });
 
 test('QR encoder produces a valid-looking symbol', () => {
