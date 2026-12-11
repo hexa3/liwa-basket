@@ -9,7 +9,7 @@
   // ---------- storage ----------
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function put(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
-  function blankHub() { return { customers: [], connections: [], orders: [], runs: [], demo: false }; }
+  function blankHub() { return { customers: [], connections: [], orders: [], runs: [], tests: [], demo: false }; }
   var me = get('lb.visitor', { name: '', phone: '', emirate: 'AUH', area: '', saved: [], sent: [] });
   var hub = Object.assign(blankHub(), get('lb.hub', {}));
   function saveMe() { put('lb.visitor', me); }
@@ -54,47 +54,104 @@
     a.download = name; a.click();
   }
   function daysToRun() { return Math.ceil((C.nextRun(Date.now(), S.runDay, S.cutoffHours) - Date.now()) / C.DAY); }
-  function prodHead(p) {
-    return '<div class="phead" style="--c:' + e(p.colour) + '"><div><div class="ar" lang="ar" dir="rtl">' + e(p.nameAr) + '</div>' +
-      '<h1>' + e(p.name) + '</h1><div class="muted-l">' + e(p.category) + ' · ' + e(p.village) + '</div></div></div>';
+  // ---------- language (visitor screens only; team screens stay in English) ----------
+  var EMIRATES_AR = C.EMIRATES_AR;
+  var TXT = {
+    en: {
+      heroText: 'Loved something at the Liwa festival? Order it again from home. Liwa producers, packed by young people in Liwa, delivered weekly to your door.',
+      producers: 'Producers', nextRun: 'Next delivery leaves Liwa', payOnDelivery: 'Pay on delivery.',
+      notFound: 'Producer not found.', stallOnly: 'stall only',
+      savedTitle: 'Saved.', savedText: 'You can order again any time from <a href="#/me">My producers</a>. Add this page to your home screen to find it fast.',
+      orderNow: 'Order now', keepInTouch: 'Keep in touch with', whySend: 'We send your details to the Liwa Basket team on WhatsApp so they can deliver your reorders. Nothing else.',
+      yourName: 'Your name', whatsapp: 'WhatsApp number', deliverTo: 'Deliver to',
+      consent: 'I agree to get order updates and a message when new season products arrive.',
+      saveSend: 'Save and send on WhatsApp', freeOver: 'Free delivery over',
+      savedFlash: 'Saved. WhatsApp opens with a short message: press send so the team has your number.',
+      myProducers: 'My Liwa producers', orderAgain: 'Order again', noneSaved: 'No producers saved yet. Scan the QR code at a stall, or <a href="#/home">browse producers</a>.',
+      myOrders: 'My orders', ref: 'Ref', producer: 'Producer', total: 'Total', sentCol: 'Sent',
+      product: 'Product', price: 'Price', qty: 'Qty', name: 'Name', emirate: 'Emirate', area: 'Area / landmark', areaPh: 'e.g. Khalifa City A',
+      products: 'Products', delivery: 'Delivery', free: ' (free)', chooseQty: 'Choose quantities above.', chooseOne: 'Choose at least one product.',
+      sendOrder: 'Send order on WhatsApp', payLeaves: 'Pay cash or card on delivery. Leaves Liwa',
+      orderTitle: 'Order', sentText: 'WhatsApp should have opened with your order. <b>Press send</b> to place it. The team will confirm by WhatsApp.',
+      openAgain: 'Open WhatsApp again', orderMissing: 'Order not found.', toggle: 'عربي'
+    },
+    ar: {
+      heroText: 'أعجبك منتج في مهرجان ليوا؟ اطلبه مرة ثانية من بيتك. منتجات أهل ليوا، يجهّزها شباب ليوا، وتوصلك كل أسبوع.',
+      producers: 'المنتجون', nextRun: 'التوصيلة الجاية تطلع من ليوا', payOnDelivery: 'الدفع عند الاستلام.',
+      notFound: 'المنتج غير موجود.', stallOnly: 'في البسطة فقط',
+      savedTitle: 'تم الحفظ.', savedText: 'تقدر تطلب مرة ثانية في أي وقت من <a href="#/me">منتجاتي</a>. أضف الصفحة إلى الشاشة الرئيسية حتى تلقاها بسرعة.',
+      orderNow: 'اطلب الآن', keepInTouch: 'خلك على تواصل مع', whySend: 'نرسل بياناتك لفريق سلة ليوا على واتساب حتى يوصّلون طلباتك. ولا شيء غير ذلك.',
+      yourName: 'اسمك', whatsapp: 'رقم الواتساب', deliverTo: 'التوصيل إلى',
+      consent: 'أوافق على استلام تحديثات الطلب ورسالة عند وصول منتجات الموسم الجديد.',
+      saveSend: 'احفظ وأرسل على واتساب', freeOver: 'التوصيل مجاني فوق',
+      savedFlash: 'تم الحفظ. بيفتح واتساب برسالة قصيرة: اضغط إرسال حتى يوصل رقمك للفريق.',
+      myProducers: 'منتجاتي من ليوا', orderAgain: 'اطلب مرة ثانية', noneSaved: 'ما حفظت أي منتج بعد. امسح رمز QR في البسطة، أو <a href="#/home">تصفّح المنتجين</a>.',
+      myOrders: 'طلباتي', ref: 'الرقم', producer: 'المنتج', total: 'المجموع', sentCol: 'أُرسل',
+      product: 'المنتج', price: 'السعر', qty: 'الكمية', name: 'الاسم', emirate: 'الإمارة', area: 'المنطقة / علامة مميزة', areaPh: 'مثال: مدينة خليفة أ',
+      products: 'المنتجات', delivery: 'التوصيل', free: ' (مجاني)', chooseQty: 'اختر الكميات من فوق.', chooseOne: 'اختر منتجًا واحدًا على الأقل.',
+      sendOrder: 'أرسل الطلب على واتساب', payLeaves: 'الدفع نقدًا أو بالبطاقة عند الاستلام. تطلع من ليوا',
+      orderTitle: 'طلب', sentText: 'المفروض انفتح واتساب وفيه طلبك. <b>اضغط إرسال</b> لتأكيد الطلب. الفريق بيأكد لك على واتساب.',
+      openAgain: 'افتح واتساب مرة ثانية', orderMissing: 'الطلب غير موجود.', toggle: 'English'
+    }
+  };
+  if (!me.lang) me.lang = /^ar/i.test(navigator.language || '') ? 'ar' : 'en';
+  function ar() { return me.lang === 'ar'; }
+  function T(k) { return TXT[me.lang][k]; }
+  function pname(p) { return ar() ? p.nameAr : p.name; }
+  function prname(x) { return ar() && x.nameAr ? x.nameAr : x.name; }
+  function emName(k) { return ar() ? (EMIRATES_AR[k] || k) : (C.EMIRATES[k] || k); }
+  function vdate(t) { return new Date(t).toLocaleString(ar() ? 'ar-AE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function vaed(n) { return ar() ? Math.round(n) + ' درهم' : aed(n); }
+  function vEmirates(sel) {
+    return Object.keys(C.EMIRATES).map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + emName(k) + '</option>'; }).join('');
   }
+  function langBtn() { return '<button type="button" class="ghost small langbtn" id="lang">' + T('toggle') + '</button>'; }
+  function bindLang() {
+    var b = document.getElementById('lang');
+    if (b) b.onclick = function () { me.lang = ar() ? 'en' : 'ar'; saveMe(); render(); };
+  }
+  function prodHead(p) {
+    return '<div class="phead" style="--c:' + e(p.colour) + '"><div><div class="ar2" lang="' + (ar() ? 'en' : 'ar') + '">' + e(ar() ? p.name : p.nameAr) + '</div>' +
+      '<h1>' + e(pname(p)) + '</h1><div class="muted-l">' + e(ar() ? p.categoryAr + ' · ' + p.villageAr : p.category + ' · ' + p.village) + '</div></div></div>';
+  }
+  function runLine() { return T('nextRun') + ' ' + vdate(C.nextRun(Date.now(), S.runDay, S.cutoffHours)) + '. '; }
 
-  // ---------- visitor: producer page ----------
+  // ---------- visitor screens ----------
   var routes = {};
   routes.home = function () {
-    return sampleNote() +
-      '<section class="hero"><div class="ar" lang="ar" dir="rtl">سلة ليوا</div><h1>Liwa Basket</h1>' +
-      '<p>Loved something at the Liwa festival? Order it again from home. Liwa producers, packed by young people in Liwa, delivered weekly to your door.</p></section>' +
-      '<h2>Producers</h2><div class="plist">' + CAT.producers.map(function (p) {
-        return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(p.name) + '</b><span class="ar" lang="ar">' + e(p.nameAr) + '</span><span class="muted">' + e(p.category) + ' · ' + e(p.village) + '</span></a>';
+    return sampleNote() + '<div class="row between">' + langBtn() + '</div>' +
+      '<section class="hero"><div class="ar">سلة ليوا</div><h1>Liwa Basket</h1><p>' + T('heroText') + '</p></section>' +
+      '<h2>' + T('producers') + '</h2><div class="plist">' + CAT.producers.map(function (p) {
+        return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(ar() ? p.categoryAr + ' · ' + p.villageAr : p.category + ' · ' + p.village) + '</span></a>';
       }).join('') + '</div>' +
-      '<p class="muted small">Next Liwa Run leaves ' + date(C.nextRun(Date.now(), S.runDay, S.cutoffHours)) + '. Pay on delivery.</p>';
+      '<p class="muted small">' + runLine() + T('payOnDelivery') + '</p>' +
+      '<p class="small team-link"><a href="#/hub">Hub team and judges: see how orders are handled →</a></p>';
   };
+  routes.home.bind = bindLang;
 
   routes.p = function (code, q) {
     var p = C.producer(CAT, code);
-    if (!p) return '<p>Producer not found.</p>';
-    var saved = me.saved.indexOf(code) >= 0;
-    var days = daysToRun();
+    if (!p) return '<p>' + T('notFound') + '</p>';
+    var saved = me.saved.indexOf(code) >= 0, days = daysToRun();
     var items = p.products.map(function (x) {
-      var ok = C.canShip(x, days);
-      return '<li><span>' + e(x.name) + ' <span class="muted">' + e(x.unit) + '</span>' + (ok ? '' : ' <span class="tagx">stall only</span>') + '</span><b>' + aed(x.price) + '</b></li>';
+      return '<li><span>' + e(prname(x)) + ' <span class="muted">' + e(x.unit) + '</span>' + (C.canShip(x, days) ? '' : ' <span class="tagx">' + T('stallOnly') + '</span>') + '</span><b>' + vaed(x.price) + '</b></li>';
     }).join('');
     var body = saved
-      ? '<div class="card ok"><b>Saved.</b> You can order again any time from <a href="#/me">My producers</a>. Add this page to your home screen to find it fast.' +
-        '<div class="row" style="margin-top:10px"><a class="btn" href="#/order/' + code + '">Order now</a></div></div>'
-      : '<form class="card" id="save"><h2 style="margin-top:0">Keep in touch with ' + e(p.name) + '</h2>' +
-        '<p class="muted small">We send your details to the Liwa Basket team on WhatsApp so they can deliver your reorders. Nothing else.</p>' +
-        '<div class="grid"><label>Your name<input name="name" required value="' + e(me.name) + '"></label>' +
-        '<label>WhatsApp number<input name="phone" type="tel" required placeholder="05x xxx xxxx" value="' + e(me.phone) + '"></label>' +
-        '<label>Deliver to<select name="emirate">' + emirateOptions(me.emirate) + '</select></label></div>' +
-        '<label class="chk"><input type="checkbox" name="consent" required> I agree to get order updates and a message when new season products arrive.</label>' +
+      ? '<div class="card ok"><b>' + T('savedTitle') + '</b> ' + T('savedText') +
+        '<div class="row" style="margin-top:10px"><a class="btn" href="#/order/' + code + '">' + T('orderNow') + '</a></div></div>'
+      : '<form class="card" id="save"><h2 style="margin-top:0">' + T('keepInTouch') + ' ' + e(pname(p)) + '</h2>' +
+        '<p class="muted small">' + T('whySend') + '</p>' +
+        '<div class="grid"><label>' + T('yourName') + '<input name="name" required autocomplete="name" value="' + e(me.name) + '"></label>' +
+        '<label>' + T('whatsapp') + '<input name="phone" type="tel" required autocomplete="tel" placeholder="05x xxx xxxx" value="' + e(me.phone) + '" dir="ltr"></label>' +
+        '<label>' + T('deliverTo') + '<select name="emirate">' + vEmirates(me.emirate) + '</select></label></div>' +
+        '<label class="chk"><input type="checkbox" name="consent" required> ' + T('consent') + '</label>' +
         '<input type="hidden" name="src" value="' + e(q.src || 'link') + '">' +
-        '<button>Save and send on WhatsApp</button></form>';
-    return flashHTML() + sampleNote() + prodHead(p) + '<p>' + e(p.story) + '</p>' + body +
-      '<div class="card"><ul class="prods">' + items + '</ul><p class="muted small">Next delivery leaves Liwa ' + date(C.nextRun(Date.now(), S.runDay, S.cutoffHours)) + '. Free delivery over ' + aed(S.freeDeliveryOver) + '.</p></div>';
+        '<button class="wide">' + T('saveSend') + '</button></form>';
+    return flashHTML() + sampleNote() + '<div class="row between">' + langBtn() + '</div>' + prodHead(p) + '<p>' + e(ar() ? p.storyAr : p.story) + '</p>' + body +
+      '<div class="card"><ul class="prods">' + items + '</ul><p class="muted small">' + runLine() + T('freeOver') + ' ' + vaed(S.freeDeliveryOver) + '.</p></div>';
   };
   routes.p.bind = function (code) {
+    bindLang();
     var f = document.getElementById('save');
     if (!f) return;
     f.onsubmit = function (ev) {
@@ -105,7 +162,7 @@
       saveMe();
       var text = C.connectMessage({ producer: code, producerName: p.name, name: me.name, phone: me.phone, emirate: me.emirate, source: o.src, at: Date.now() });
       outbox(text);
-      flash('Saved. WhatsApp opens with a short message: press send so the team has your number.');
+      flash(T('savedFlash'));
       render();
       window.open(C.waLink(S.hubWhatsApp, text), '_blank');
     };
@@ -114,36 +171,40 @@
   routes.me = function () {
     var list = me.saved.map(function (code) {
       var p = C.producer(CAT, code); if (!p) return '';
-      return '<a class="pcard" href="#/order/' + code + '" style="--c:' + e(p.colour) + '"><b>' + e(p.name) + '</b><span class="muted">' + e(p.category) + '</span><span class="btn small">Order again</span></a>';
+      return '<a class="pcard" href="#/order/' + code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(ar() ? p.categoryAr : p.category) + '</span><span class="btn small">' + T('orderAgain') + '</span></a>';
     }).join('');
     var sent = me.sent.slice().reverse().map(function (s) {
       var p = C.producer(CAT, s.producer);
-      return '<tr><td>' + e(s.ref) + '</td><td>' + e(p ? p.name : s.producer) + '</td><td class="num">' + aed(s.total) + '</td><td>' + date(s.at) + '</td></tr>';
+      return '<tr><td dir="ltr">' + e(s.ref) + '</td><td>' + e(p ? pname(p) : s.producer) + '</td><td class="num">' + vaed(s.total) + '</td><td>' + vdate(s.at) + '</td></tr>';
     }).join('');
-    return '<h1>My Liwa producers <span class="ar" lang="ar">منتجاتي من ليوا</span></h1>' +
-      (list ? '<div class="plist">' + list + '</div>' : '<div class="card muted">No producers saved yet. Scan the QR code at a stall, or <a href="#/">browse producers</a>.</div>') +
-      (sent ? '<h2>My orders</h2><div class="card"><table><tr><th>Ref</th><th>Producer</th><th class="num">Total</th><th>Sent</th></tr>' + sent + '</table></div>' : '');
+    return '<div class="row between"><h1>' + T('myProducers') + '</h1>' + langBtn() + '</div>' +
+      (list ? '<div class="plist">' + list + '</div>' : '<div class="card muted">' + T('noneSaved') + '</div>') +
+      (sent ? '<h2>' + T('myOrders') + '</h2><div class="card"><table><tr><th>' + T('ref') + '</th><th>' + T('producer') + '</th><th class="num">' + T('total') + '</th><th>' + T('sentCol') + '</th></tr>' + sent + '</table></div>' : '');
   };
+  routes.me.bind = bindLang;
 
   routes.order = function (code) {
     var p = C.producer(CAT, code);
-    if (!p) return '<p>Producer not found.</p>';
+    if (!p) return '<p>' + T('notFound') + '</p>';
     var days = daysToRun();
     var rows = p.products.filter(function (x) { return C.canShip(x, days); }).map(function (x) {
-      return '<tr><td>' + e(x.name) + '<br><span class="muted small">' + e(x.unit) + '</span></td><td class="num">' + aed(x.price) +
-        '</td><td class="num"><input class="qty" name="q_' + x.id + '" type="number" min="0" max="50" value="0" inputmode="numeric"></td></tr>';
+      return '<tr><td>' + e(prname(x)) + '<br><span class="muted small">' + e(x.unit) + '</span></td><td class="num">' + vaed(x.price) +
+        '</td><td class="num"><div class="stepper"><button type="button" class="small ghost" data-step="-1" data-for="q_' + x.id + '">−</button>' +
+        '<input class="qty" name="q_' + x.id + '" type="number" min="0" max="50" value="0" inputmode="numeric">' +
+        '<button type="button" class="small ghost" data-step="1" data-for="q_' + x.id + '">+</button></div></td></tr>';
     }).join('');
-    return flashHTML() + sampleNote() + prodHead(p) +
-      '<form id="ord"><div class="card"><table><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th></tr>' + rows + '</table></div>' +
-      '<div class="card"><div class="grid"><label>Name<input name="name" required value="' + e(me.name) + '"></label>' +
-      '<label>WhatsApp<input name="phone" type="tel" required value="' + e(me.phone) + '"></label>' +
-      '<label>Emirate<select name="emirate">' + emirateOptions(me.emirate) + '</select></label>' +
-      '<label>Area / landmark<input name="area" value="' + e(me.area) + '" placeholder="e.g. Khalifa City A"></label></div></div>' +
+    return flashHTML() + sampleNote() + '<div class="row between">' + langBtn() + '</div>' + prodHead(p) +
+      '<form id="ord"><div class="card"><table><tr><th>' + T('product') + '</th><th class="num">' + T('price') + '</th><th class="num">' + T('qty') + '</th></tr>' + rows + '</table></div>' +
+      '<div class="card"><div class="grid"><label>' + T('name') + '<input name="name" required autocomplete="name" value="' + e(me.name) + '"></label>' +
+      '<label>' + T('whatsapp') + '<input name="phone" type="tel" required autocomplete="tel" value="' + e(me.phone) + '" dir="ltr"></label>' +
+      '<label>' + T('emirate') + '<select name="emirate">' + vEmirates(me.emirate) + '</select></label>' +
+      '<label>' + T('area') + '<input name="area" value="' + e(me.area) + '" placeholder="' + T('areaPh') + '"></label></div></div>' +
       '<div class="card total" id="sum"></div>' +
-      '<button class="wide">Send order on WhatsApp</button>' +
-      '<p class="muted small">Pay cash or card on delivery. Leaves Liwa ' + date(C.nextRun(Date.now(), S.runDay, S.cutoffHours)) + '.</p></form>';
+      '<button class="wide">' + T('sendOrder') + '</button>' +
+      '<p class="muted small">' + T('payLeaves') + ' ' + vdate(C.nextRun(Date.now(), S.runDay, S.cutoffHours)) + '.</p></form>';
   };
   routes.order.bind = function (code) {
+    bindLang();
     var f = document.getElementById('ord'), p = C.producer(CAT, code);
     function items() {
       var it = {}, o = form(f);
@@ -153,20 +214,27 @@
     function update() {
       var pr = C.priceOrder(CAT, code, items(), form(f).emirate, daysToRun());
       document.getElementById('sum').innerHTML = pr.lines.length
-        ? '<div class="row between"><span>Products</span><b>' + aed(pr.subtotal) + '</b></div><div class="row between"><span>Delivery' + (pr.delivery ? '' : ' (free)') + '</span><b>' + aed(pr.delivery) + '</b></div>' +
-          '<div class="row between big"><span>Total</span><b>' + aed(pr.total) + '</b></div>'
-        : '<span class="muted">Choose quantities above.</span>';
+        ? '<div class="row between"><span>' + T('products') + '</span><b>' + vaed(pr.subtotal) + '</b></div><div class="row between"><span>' + T('delivery') + (pr.delivery ? '' : T('free')) + '</span><b>' + vaed(pr.delivery) + '</b></div>' +
+          '<div class="row between big"><span>' + T('total') + '</span><b>' + vaed(pr.total) + '</b></div>'
+        : '<span class="muted">' + T('chooseQty') + '</span>';
     }
+    f.querySelectorAll('[data-step]').forEach(function (b) {
+      b.onclick = function () {
+        var input = f.querySelector('[name="' + b.getAttribute('data-for') + '"]');
+        input.value = Math.max(0, Math.min(50, (+input.value || 0) + +b.getAttribute('data-step')));
+        update();
+      };
+    });
     f.oninput = update; update();
     f.onsubmit = function (ev) {
       ev.preventDefault();
       var o = form(f), it = items();
       var pr = C.priceOrder(CAT, code, it, o.emirate, daysToRun());
-      if (!pr.lines.length) { flash('Choose at least one product.', true); return render(); }
+      if (!pr.lines.length) { flash(T('chooseOne'), true); return render(); }
       me.name = o.name.trim(); me.phone = C.normPhone(o.phone); me.emirate = o.emirate; me.area = o.area.trim();
       if (me.saved.indexOf(code) < 0) me.saved.push(code);
       var ord = { ref: C.orderRef(), producer: code, name: me.name, phone: me.phone, emirate: me.emirate, area: me.area, at: Date.now() };
-      var text = C.orderMessage(ord, pr, p.name);
+      var text = C.orderMessage(ord, pr, p.name, me.lang);
       me.sent.push({ ref: ord.ref, producer: code, total: pr.total, at: ord.at, text: text });
       saveMe(); outbox(text);
       location.hash = '#/sent/' + ord.ref;
@@ -176,10 +244,10 @@
 
   routes.sent = function (ref) {
     var s = me.sent.find(function (x) { return x.ref === ref; });
-    if (!s) return '<p>Order not found.</p>';
-    return '<div class="card ok"><h1>Order ' + e(ref) + '</h1><p>WhatsApp should have opened with your order. <b>Press send</b> to place it. The team will confirm by WhatsApp.</p>' +
-      '<div class="row"><a class="btn" target="_blank" rel="noopener" href="' + e(C.waLink(S.hubWhatsApp, s.text)) + '">Open WhatsApp again</a><a class="btn ghost" href="#/me">My producers</a></div></div>' +
-      '<pre class="msg">' + e(s.text) + '</pre>';
+    if (!s) return '<p>' + T('orderMissing') + '</p>';
+    return '<div class="card ok"><h1>' + T('orderTitle') + ' <span dir="ltr">' + e(ref) + '</span></h1><p>' + T('sentText') + '</p>' +
+      '<div class="row"><a class="btn" target="_blank" rel="noopener" href="' + e(C.waLink(S.hubWhatsApp, s.text)) + '">' + T('openAgain') + '</a><a class="btn ghost" href="#/me">' + T('myProducers') + '</a></div></div>' +
+      '<pre class="msg" dir="auto">' + e(s.text) + '</pre>';
   };
 
   // ---------- hub: stall cards ----------
@@ -197,6 +265,7 @@
       '<div class="en">Liked it? Order it again from home.</div>' +
       '<div class="qr">' + window.QR.svg(url) + '</div>' +
       '<div class="pname">' + e(p.name) + '<br><span class="ar" lang="ar">' + e(p.nameAr) + '</span></div>' +
+      '<div class="small" lang="ar" dir="rtl">امسح الرمز بكاميرا الجوال · توصيل أسبوعي لكل الإمارات · الدفع عند الاستلام</div>' +
       '<div class="small">Scan with your phone camera · Weekly delivery to all emirates · Pay on delivery</div>' +
       '<div class="url">' + e(url) + '</div></div>';
   }
@@ -218,7 +287,7 @@
         '<button class="small ghost" data-cancel="' + e(o.ref) + '">cancel</button></td></tr>';
     }).join('');
     var ob = get('lb.outbox', []).length;
-    return demoNote() + flashHTML() + '<h1>Hub inbox</h1>' +
+    return demoNote() + emptyNote() + flashHTML() + '<h1>Hub inbox</h1>' +
       '<p class="muted">Visitors\' WhatsApp messages end with a line starting <code>#LB1|</code>. Select the chat messages in WhatsApp (or export the chat), paste here and import. Pasting the same messages twice adds nothing.</p>' +
       '<form class="card" id="paste"><textarea name="text" rows="5" placeholder="Paste WhatsApp messages here"></textarea>' +
       '<div class="row" style="margin-top:8px"><button>Import messages</button>' +
@@ -275,7 +344,7 @@
     var past = hub.runs.slice().reverse().map(function (r) {
       return '<tr><td>' + date(r.at) + '</td><td class="num">' + r.refs.length + '</td><td class="num">' + r.stops + '</td><td class="num">' + aed(r.value) + '</td><td class="num">' + aed(r.pay) + '</td><td>' + e(r.crew || '') + '</td></tr>';
     }).join('');
-    return demoNote() + flashHTML() + '<h1>Liwa Run · ' + date(runAt) + '</h1>' +
+    return demoNote() + emptyNote() + flashHTML() + '<h1>Liwa Run · ' + date(runAt) + '</h1>' +
       '<p class="muted">One weekly trip carries every confirmed order out of Liwa. Producers bring stock to the hub in the morning; young packers pack and label by order; runners drive the drops or hand over to a courier.</p>' +
       (waiting ? '<div class="note">' + waiting + ' new order(s) still waiting for producer confirmation in the <a href="#/hub">inbox</a>.</div>' : '') +
       '<div class="stats"><div class="stat"><b>' + ready.length + '</b><span>parcels</span></div><div class="stat"><b>' + stops + '</b><span>drops</span></div>' +
@@ -308,6 +377,14 @@
   };
 
   // ---------- results ----------
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function funnel(m) {
+    var steps = [['Visitors connected at stalls', m.connected], ['Ordered again from home', m.customersAfter], ['Ordered 2+ times', m.customersOrderingTwice]];
+    var max = Math.max(1, m.connected);
+    return '<div class="funnel">' + steps.map(function (s) {
+      return '<div class="frow"><span>' + s[0] + '</span><div class="fbar"><i style="width:' + (s[1] / max * 100).toFixed(1) + '%"></i></div><b>' + s[1] + '</b></div>';
+    }).join('') + '</div>';
+  }
   routes.results = function () {
     var m = C.metrics(hub, Date.now());
     var rows = m.byProducer.map(function (b) {
@@ -316,36 +393,106 @@
     }).join('');
     var src = {};
     hub.connections.forEach(function (c) { src[c.source] = (src[c.source] || 0) + 1; });
-    return demoNote() + '<h1>Pilot results</h1>' +
-      '<p class="muted">Repeat = an order placed after the festival closed on 2 January 2027. Sales figures exclude delivery fees.</p>' +
+    return demoNote() + emptyNote() + '<div class="row between"><h1>Pilot results</h1><a class="btn" href="#/report">Evidence report for judges →</a></div>' +
+      '<p class="muted">A <b>repeat order</b> is an order from a visitor we met at a stall, placed from home at least a day after that visit. Sales exclude delivery fees. Every number comes from imported WhatsApp messages, so each one traces back to a real chat.</p>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + m.connected + '</b><span>visitors connected at stalls</span></div>' +
-      '<div class="stat"><b>' + m.customersAfter + '</b><span>customers ordering after 2 Jan</span></div>' +
-      '<div class="stat"><b>' + Math.round(m.conversion * 100) + '%</b><span>of connected visitors reordered</span></div>' +
-      '<div class="stat"><b>' + m.ordersAfter + '</b><span>repeat orders</span></div>' +
-      '<div class="stat"><b>' + aed(m.valueAfter) + '</b><span>repeat sales to producers</span></div>' +
-      '<div class="stat"><b>' + m.customersOrderingTwice + '</b><span>ordered 2+ times after</span></div>' +
-      '<div class="stat"><b>' + aed(m.youthEarnings) + '</b><span>paid to Liwa youth</span></div></div>' +
-      '<div class="card"><h2 style="margin-top:0">Orders by week</h2>' + weekChart(m.weeks) + '</div>' +
+      '<div class="stat hi"><b>' + m.ordersAfter + '</b><span>repeat orders from home</span></div>' +
+      '<div class="stat hi"><b>' + aed(m.valueAfter) + '</b><span>repeat sales to producers</span></div>' +
+      '<div class="stat"><b>' + pct(m.conversion) + '</b><span>of connected visitors reordered</span></div>' +
+      '<div class="stat"><b>' + m.deliveredAfter + '</b><span>repeat orders delivered (' + aed(m.deliveredValue) + ')</span></div>' +
+      '<div class="stat"><b>' + (isFinite(m.medianDaysToReorder) ? m.medianDaysToReorder.toFixed(1) : '—') + '</b><span>median days from visit to reorder</span></div>' +
+      '<div class="stat"><b>' + aed(m.youthEarnings) + '</b><span>paid to Liwa youth over ' + m.runs + ' run(s)</span></div></div>' +
+      '<div class="card"><h2 style="margin-top:0">From visit to reorder</h2>' + funnel(m) + '</div>' +
+      '<div class="card"><h2 style="margin-top:0">Day by day</h2>' + dayChart(m.days) + '</div>' +
       '<div class="card"><h2 style="margin-top:0">By producer</h2><table><tr><th>Producer</th><th class="num">Connected</th><th class="num">Repeat customers</th><th class="num">Repeat orders</th><th class="num">Repeat sales</th></tr>' + (rows || '<tr><td colspan="5" class="muted">No data yet.</td></tr>') + '</table></div>' +
-      '<div class="card"><h2 style="margin-top:0">Where connections came from</h2>' + (Object.keys(src).map(function (k) { return '<span class="pill st-confirmed">' + e(k) + ': ' + src[k] + '</span> '; }).join('') || '<span class="muted">No data yet.</span>') + '</div>';
+      '<div class="card"><h2 style="margin-top:0">Where connections came from</h2>' + (Object.keys(src).map(function (k) { return '<span class="pill st-confirmed">' + e(k) + ': ' + src[k] + '</span> '; }).join('') || '<span class="muted">No data yet.</span>') +
+      '<h2>Where repeat orders went</h2>' + (Object.keys(m.emirates).map(function (k) { return '<span class="pill st-delivered">' + e(C.EMIRATES[k] || k) + ': ' + m.emirates[k] + '</span> '; }).join('') || '<span class="muted">No repeat orders yet.</span>') + '</div>';
   };
-  function weekChart(weeks) {
-    if (!weeks.length) return '<span class="muted">No orders yet.</span>';
-    var lo = Math.min(-3, weeks[0].week), hi = Math.max(4, weeks[weeks.length - 1].week);
-    var max = 1, map = {};
-    weeks.forEach(function (w) { map[w.week] = w; max = Math.max(max, w.orders); });
-    var n = hi - lo + 1, W = 640, H = 170, bw = (W - 40) / n;
-    var g = '', i;
-    for (i = 0; i < n; i++) {
-      var wk = lo + i, d = map[wk] || { orders: 0 }, h = d.orders / max * (H - 40), x = 30 + i * bw;
-      g += '<rect x="' + (x + 3).toFixed(1) + '" y="' + (H - 20 - h).toFixed(1) + '" width="' + (bw - 6).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (wk >= 0 ? '#2f7d4f' : '#c9b48f') + '"><title>' + d.orders + ' orders</title></rect>';
-      if (d.orders) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 24 - h).toFixed(1) + '" font-size="11" text-anchor="middle">' + d.orders + '</text>';
-      g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" font-size="10" text-anchor="middle" fill="#7d6c5a">' + (wk < 0 ? 'F' + (wk + 4) : 'W' + (wk + 1)) + '</text>';
+  function dayChart(days) {
+    if (!days.length) return '<span class="muted">No activity yet.</span>';
+    var first = new Date(days[0].day + 'T00:00:00Z').getTime(), last = new Date(days[days.length - 1].day + 'T00:00:00Z').getTime();
+    var n = Math.round((last - first) / C.DAY) + 1, map = {}, max = 1;
+    days.forEach(function (d) { map[d.day] = d; max = Math.max(max, d.connections, d.orders); });
+    var W = 680, H = 190, bw = (W - 40) / n, g = '';
+    for (var i = 0; i < n; i++) {
+      var key = new Date(first + i * C.DAY).toISOString().slice(0, 10), d = map[key] || { connections: 0, orders: 0 }, x = 30 + i * bw;
+      var hc = d.connections / max * (H - 50), ho = d.orders / max * (H - 50), half = (bw - 4) / 2;
+      g += '<rect x="' + (x + 2).toFixed(1) + '" y="' + (H - 24 - hc).toFixed(1) + '" width="' + half.toFixed(1) + '" height="' + hc.toFixed(1) + '" fill="#d9c29c"><title>' + key + ': ' + d.connections + ' connected</title></rect>';
+      g += '<rect x="' + (x + 2 + half).toFixed(1) + '" y="' + (H - 24 - ho).toFixed(1) + '" width="' + half.toFixed(1) + '" height="' + ho.toFixed(1) + '" fill="#2f7d4f"><title>' + key + ': ' + d.orders + ' repeat orders</title></rect>';
+      if (n <= 31) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" font-size="10" text-anchor="middle" fill="#7b6b5b">' + key.slice(8) + '</text>';
     }
-    var fx = 30 + (0 - lo) * bw;
-    g += '<line x1="' + fx + '" y1="8" x2="' + fx + '" y2="' + (H - 18) + '" stroke="#b3261e" stroke-dasharray="4 3"/><text x="' + (fx + 4) + '" y="18" font-size="11" fill="#b3261e">festival ends 2 Jan</text>';
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">' + g + '</svg><div class="muted small">F = festival weeks (orders at the stall period), W = weeks after the festival.</div>';
+    g += '<line x1="28" y1="' + (H - 24) + '" x2="' + W + '" y2="' + (H - 24) + '" stroke="#2a1f16"/>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">' + g + '</svg>' +
+      '<div class="legend"><span><i style="background:#d9c29c"></i>visitors connected at stalls</span><span><i style="background:#2f7d4f"></i>repeat orders from home</span><span class="muted">day of month, ' + days[0].day.slice(0, 7) + '</span></div>';
+  }
+
+  // ---------- user tests (Milestone 3: tested with real people) ----------
+  routes.tests = function () {
+    var rows = hub.tests.slice().reverse().map(function (t, i) {
+      return '<tr><td>' + date(t.at, true) + '</td><td>' + e(t.role) + '</td><td>' + e(t.task) + '</td><td><span class="pill st-' + (t.result === 'completed' ? 'delivered' : t.result === 'with help' ? 'confirmed' : 'cancelled') + '">' + e(t.result) + '</span></td>' +
+        '<td class="num">' + (t.seconds ? t.seconds + ' s' : '') + '</td><td>' + e(t.quote) + '</td><td>' + e(t.change) + '</td><td><button class="small ghost" data-del="' + (hub.tests.length - 1 - i) + '">×</button></td></tr>';
+    }).join('');
+    return flashHTML() + '<h1>User tests</h1>' +
+      '<p class="muted">Log every session where a real person (visitor, producer, hub helper) uses the app. Record what they were asked to do, whether they managed, what they said and what you changed because of it. This log goes into the evidence report. Only log real sessions.</p>' +
+      '<form class="card" id="tf"><div class="grid">' +
+      '<label>Who (no names needed)<select name="role"><option>festival visitor</option><option>producer</option><option>hub helper / youth</option><option>other</option></select></label>' +
+      '<label>Task given<select name="task"><option>scan stall card and save producer</option><option>place a reorder from home</option><option>import orders into the hub</option><option>plan a Liwa Run</option><option>other</option></select></label>' +
+      '<label>Result<select name="result"><option>completed</option><option>with help</option><option>gave up</option></select></label>' +
+      '<label>Time taken (seconds)<input name="seconds" type="number" min="0"></label></div>' +
+      '<label>What they said (their words)<input name="quote" placeholder="e.g. &quot;I would buy the honey again if delivery is weekly&quot;"></label>' +
+      '<label>What we changed because of it<input name="change"></label><button>Add test session</button></form>' +
+      '<div class="card scroll">' + (rows ? '<table><tr><th>When</th><th>Who</th><th>Task</th><th>Result</th><th class="num">Time</th><th>They said</th><th>We changed</th><th></th></tr>' + rows + '</table>' : '<span class="muted">No sessions logged yet. Milestone 3 needs at least 2 real people.</span>') + '</div>';
+  };
+  routes.tests.bind = function () {
+    var f = document.getElementById('tf');
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(f);
+      hub.tests.push({ at: Date.now(), role: o.role, task: o.task, result: o.result, seconds: +o.seconds || 0, quote: o.quote.trim(), change: o.change.trim() });
+      saveHub(); flash('Test session logged (' + hub.tests.length + ' so far).'); render();
+    };
+    view.querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = function () { if (confirm('Remove this session?')) { hub.tests.splice(+b.getAttribute('data-del'), 1); saveHub(); render(); } };
+    });
+  };
+
+  // ---------- evidence report: one printable page for the judges ----------
+  routes.report = function () {
+    var m = C.metrics(hub, Date.now());
+    var tests = hub.tests, done = tests.filter(function (t) { return t.result === 'completed'; }).length;
+    var runs = hub.runs.map(function (r) { return '<tr><td>' + date(r.at) + '</td><td class="num">' + r.refs.length + '</td><td class="num">' + r.stops + '</td><td class="num">' + aed(r.value) + '</td><td class="num">' + aed(r.pay) + '</td></tr>'; }).join('');
+    var prows = m.byProducer.map(function (b) { var p = C.producer(CAT, b.producer) || {}; return '<tr><td>' + e(p.name || b.producer) + '</td><td class="num">' + b.connections + '</td><td class="num">' + b.ordersAfter + '</td><td class="num">' + aed(b.valueAfter) + '</td></tr>'; }).join('');
+    var trows = tests.map(function (t) { return '<tr><td>' + date(t.at) + '</td><td>' + e(t.role) + '</td><td>' + e(t.task) + '</td><td>' + e(t.result) + '</td><td>' + e(t.quote) + '</td><td>' + e(t.change) + '</td></tr>'; }).join('');
+    return '<div class="noprint row" style="margin-bottom:12px"><button onclick="print()">Print / save as PDF</button><a class="btn ghost" href="#/results">Back</a></div>' +
+      (hub.demo ? '<div class="note" style="display:block">DEMO DATA. Every number below is invented. Do not submit this report.</div>' : '') +
+      '<article class="report">' +
+      '<header><div class="ar" lang="ar">سلة ليوا</div><h1>Liwa Basket: evidence report</h1><p>Tatweer Hackathon · Track 2: Community · generated ' + date(Date.now(), true) + '</p></header>' +
+      '<h2>The problem</h2><p>Home producers from Liwa and Mezaira\'a meet thousands of new customers at Liwa International Festival, then lose them when visitors drive home: no contact details, no online shop, no delivery from Liwa.</p>' +
+      '<h2>What we built</h2><p>QR cards on stalls and stickers on products open each producer\'s page. Visitors save it and reorder from home on WhatsApp. Young people from Liwa run the hub: they import orders from the chat, collect from producers and deliver on a weekly Liwa Run. No app download, no accounts, no server.</p>' +
+      '<h2>Headline results</h2><div class="stats">' +
+      '<div class="stat"><b>' + m.connected + '</b><span>visitors connected at stalls</span></div>' +
+      '<div class="stat hi"><b>' + m.ordersAfter + '</b><span>repeat orders from home</span></div>' +
+      '<div class="stat hi"><b>' + aed(m.valueAfter) + '</b><span>repeat sales to producers</span></div>' +
+      '<div class="stat"><b>' + m.customersAfter + ' (' + pct(m.conversion) + ')</b><span>visitors who ordered again</span></div>' +
+      '<div class="stat"><b>' + m.deliveredAfter + '</b><span>repeat orders delivered</span></div>' +
+      '<div class="stat"><b>' + aed(m.youthEarnings) + '</b><span>earned by Liwa youth</span></div></div>' +
+      funnel(m) + '<div style="margin-top:12px">' + dayChart(m.days) + '</div>' +
+      '<h2>Who in Al Dhafra gains</h2><table><tr><th>Producer</th><th class="num">Visitors connected</th><th class="num">Repeat orders</th><th class="num">Repeat sales</th></tr>' + (prows || '<tr><td colspan="4">No data yet.</td></tr>') + '</table>' +
+      '<h3>Liwa Runs</h3><table><tr><th>Date</th><th class="num">Parcels</th><th class="num">Drops</th><th class="num">Sales</th><th class="num">Youth pay</th></tr>' + (runs || '<tr><td colspan="5">No runs yet.</td></tr>') + '</table>' +
+      '<h2>Tested with real people</h2><p>' + tests.length + ' logged session(s), ' + done + ' completed without help.</p>' +
+      '<table><tr><th>Date</th><th>Who</th><th>Task</th><th>Result</th><th>They said</th><th>We changed</th></tr>' + (trows || '<tr><td colspan="6">No sessions logged yet.</td></tr>') + '</table>' +
+      '<h2>How we counted</h2><ul>' +
+      '<li><b>Connected:</b> a unique visitor who saved a producer from a stall card, a product sticker or with a stall helper, with consent.</li>' +
+      '<li><b>Repeat order:</b> an order from a connected visitor placed at least 24 hours after their first stall visit, so from home. Cancelled orders excluded. Sales exclude delivery fees.</li>' +
+      '<li><b>Source:</b> every connection and order is a WhatsApp message carrying a machine-readable line, imported into the hub. Order references carry a check symbol. Re-importing a chat never double counts.</li>' +
+      '<li><b>Raw data:</b> orders and customers CSV exports, and the WhatsApp chats (shared with judges on request, with customer consent).</li></ul>' +
+      '</article>';
+  };
+
+  function emptyNote() {
+    if (hub.orders.length || hub.connections.length) return '';
+    return '<div class="note">No data on this device yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see the hub with a realistic (invented) week of the pilot.</div>';
   }
 
   // ---------- data ----------
@@ -362,8 +509,8 @@
         var k = b.getAttribute('data-x'), d = new Date().toISOString().slice(0, 10);
         if (k === 'json') return download('liwa-basket-' + d + '.json', JSON.stringify(hub, null, 1), 'application/json');
         if (k === 'orders') return download('orders-' + d + '.csv', C.toCSV(hub.orders.map(function (o) {
-          return Object.assign({}, o, { time: new Date(o.at).toISOString(), afterFestival: o.at > C.FESTIVAL_END, items: JSON.stringify(o.items) });
-        }), ['ref', 'customer', 'producer', 'emirate', 'area', 'items', 'subtotal', 'delivery', 'total', 'status', 'time', 'afterFestival']), 'text/csv');
+          return Object.assign({}, o, { time: new Date(o.at).toISOString(), uaeDate: C.uaeDay(o.at), items: JSON.stringify(o.items) });
+        }), ['ref', 'customer', 'producer', 'emirate', 'area', 'items', 'subtotal', 'delivery', 'total', 'status', 'time', 'uaeDate']), 'text/csv');
         if (k === 'customers') return download('customers-' + d + '.csv', C.toCSV(hub.customers, ['id', 'name', 'phone', 'emirate', 'firstSeen']), 'text/csv');
       };
     });
@@ -374,7 +521,7 @@
     };
     document.getElementById('demo').onclick = function () {
       if (hub.orders.length && !confirm('Replace hub data on this device with demo data?')) return;
-      hub = demoHub(); saveHub(); location.hash = '#/results';
+      var keep = hub.tests; hub = demoHub(); hub.tests = keep; saveHub(); location.hash = '#/results';
     };
     document.getElementById('wipe').onclick = function () {
       if (!confirm('Delete all hub data on this device? Export first if you need it.')) return;
@@ -385,37 +532,43 @@
     };
   };
 
-  // Invented demo: 3 festival weeks of stall connections, then 4 weeks of reorders.
+  // Invented demo of the pilot's first week: stall connections on 11-18 Dec,
+  // reorders from home 1-6 days later, one Liwa Run on Thursday 17 Dec.
   function demoHub() {
     var h = blankHub(); h.demo = true;
     var seed = 11; function r() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
     var names = ['Fatima', 'Mariam', 'Ahmed', 'Khalid', 'Noura', 'Sara', 'Hamdan', 'Aisha', 'Saeed', 'Latifa', 'Omar', 'Hessa', 'Rashid', 'Maitha', 'Sultan'];
     var ems = ['AUH', 'AUH', 'AUH', 'DXB', 'DXB', 'AAN', 'SHJ', 'ADH'];
-    var start = Date.UTC(2026, 11, 12, 10), recs = [];
-    for (var i = 0; i < 90; i++) {
+    // festival evenings, weighted to the weekend
+    var evenings = [11, 11, 12, 12, 12, 13, 13, 14, 15, 16, 17, 18, 18];
+    var recs = [], END = Date.UTC(2026, 11, 19, 16); // demo "now": 19 Dec, 20:00 UAE
+    for (var i = 0; i < 120; i++) {
       var p = CAT.producers[Math.floor(r() * CAT.producers.length)];
-      recs.push({ kind: 'connect', producer: p.code, name: names[i % names.length], phone: '9715' + String(10000000 + Math.floor(r() * 89999999)), emirate: ems[Math.floor(r() * ems.length)], source: r() < 0.8 ? 'stall' : 'pack', at: start + r() * 21 * C.DAY });
+      var dayN = evenings[Math.floor(r() * evenings.length)];
+      var at = Date.UTC(2026, 11, dayN, 13) + r() * 5 * 3600 * 1000; // 17:00-22:00 UAE
+      recs.push({ kind: 'connect', producer: p.code, name: names[i % names.length], phone: '9715' + String(10000000 + Math.floor(r() * 89999999)), emirate: ems[Math.floor(r() * ems.length)], source: r() < 0.75 ? 'stall' : (r() < 0.6 ? 'pack' : 'stall-helper'), at: at });
     }
-    C.ingest(h, CAT, recs, Date.now());
+    C.ingest(h, CAT, recs, END);
     var orders = [];
     h.connections.forEach(function (c) {
       var chance = r();
-      if (chance > 0.38) return;
+      if (chance > 0.3) return;
       var cust = h.customers.find(function (x) { return x.id === c.customer; });
-      var p = C.producer(CAT, c.producer), n = chance < 0.12 ? 2 : 1;
+      var p = C.producer(CAT, c.producer), n = chance < 0.07 ? 2 : 1;
       for (var k = 0; k < n; k++) {
+        var at = c.at + (1 + r() * 5 + k * 2) * C.DAY;
+        if (at > END) continue;
         var it = {}, shippable = p.products.filter(function (x) { return C.canShip(x, 3); });
         it[shippable[Math.floor(r() * shippable.length)].id] = 1 + Math.floor(r() * 3);
-        orders.push({ kind: 'order', ref: C.orderRef(r), producer: p.code, name: cust.name, phone: cust.phone, emirate: cust.emirate, area: '', items: it, at: C.FESTIVAL_END + (2 + r() * 26 + k * 7) * C.DAY });
+        orders.push({ kind: 'order', ref: C.orderRef(r), producer: p.code, name: cust.name, phone: cust.phone, emirate: cust.emirate, area: '', items: it, at: at });
       }
     });
-    C.ingest(h, CAT, orders, Date.now());
-    h.orders.forEach(function (o) { o.status = o.at < C.FESTIVAL_END + 21 * C.DAY ? 'delivered' : (r() < 0.5 ? 'confirmed' : 'new'); });
-    [1, 2, 3].forEach(function (w) {
-      var batch = h.orders.filter(function (o) { return o.status === 'delivered' && o.at < C.FESTIVAL_END + w * 7 * C.DAY && o.at >= C.FESTIVAL_END + (w - 1) * 7 * C.DAY; });
-      var stops = C.dropList(h, batch).reduce(function (s, d) { return s + d.stops.length; }, 0);
-      h.runs.push({ at: C.FESTIVAL_END + w * 7 * C.DAY, refs: batch.map(function (o) { return o.ref; }), stops: stops, value: batch.reduce(function (s, o) { return s + o.subtotal; }, 0), pay: C.runnerPay(S, batch, stops), crew: 'demo crew' });
-    });
+    C.ingest(h, CAT, orders, END);
+    var RUN = Date.UTC(2026, 11, 17, 11), CUT = RUN - S.cutoffHours * 3600 * 1000;
+    h.orders.forEach(function (o) { o.status = o.at < CUT ? 'delivered' : (r() < 0.6 ? 'confirmed' : 'new'); if (o.status === 'delivered') o.runAt = RUN; });
+    var batch = h.orders.filter(function (o) { return o.status === 'delivered'; });
+    var stops = C.dropList(h, batch).reduce(function (s, d) { return s + d.stops.length; }, 0);
+    h.runs.push({ at: RUN, refs: batch.map(function (o) { return o.ref; }), stops: stops, value: batch.reduce(function (s, o) { return s + o.subtotal; }, 0), pay: C.runnerPay(S, batch, stops), crew: 'demo crew' });
     return h;
   }
 
@@ -428,8 +581,13 @@
     var r = routes[name] || routes.home;
     view.innerHTML = r(arg, q);
     if (r.bind) r.bind(arg, q);
-    var team = ['hub', 'run', 'cards', 'results', 'data'].indexOf(name) >= 0;
+    var ld = document.getElementById('loadDemo');
+    if (ld) ld.onclick = function (ev) { ev.preventDefault(); var keep = hub.tests; hub = demoHub(); hub.tests = keep; saveHub(); render(); };
+    var team = ['hub', 'run', 'cards', 'results', 'tests', 'report', 'data'].indexOf(name) >= 0;
     document.body.classList.toggle('team', team);
+    var rtl = !team && me.lang === 'ar';
+    view.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+    view.setAttribute('lang', rtl ? 'ar' : 'en');
     document.querySelectorAll('nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + name); });
     window.scrollTo(0, 0);
   }
