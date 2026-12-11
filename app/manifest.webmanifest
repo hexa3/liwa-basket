@@ -3,7 +3,7 @@
   "short_name": "Liwa Basket",
   "start_url": "./index.html#/me",
   "display": "standalone",
-  "background_color": "#faf5ec",
-  "theme_color": "#5b3a1e",
+  "background_color": "#fff8ee",
+  "theme_color": "#fadcd6",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -43,7 +43,7 @@
   function baseUrl() { return location.href.split('#')[0]; }
   function producerUrl(code, src) { return baseUrl() + '#/p/' + code + (src ? '?src=' + src : ''); }
   function sampleNote() {
-    return CAT.sample ? '<div class="note">Sample catalogue: these producers and prices are placeholders until the pilot producers sign up.</div>' : '';
+    return CAT.sample ? '<div class="note slim" dir="ltr" lang="en">Sample catalogue: placeholder producers and prices until the pilot starts.</div>' : '';
   }
   function demoNote() {
     return hub.demo ? '<div class="note">Demo data: customers and orders here are invented to show the hub. Clear them in Data before the pilot.</div>' : '';
@@ -134,7 +134,7 @@
     if (!p) return '<p>' + T('notFound') + '</p>';
     var saved = me.saved.indexOf(code) >= 0, days = daysToRun();
     var items = p.products.map(function (x) {
-      return '<li><span>' + e(prname(x)) + ' <span class="muted">' + e(x.unit) + '</span>' + (C.canShip(x, days) ? '' : ' <span class="tagx">' + T('stallOnly') + '</span>') + '</span><b>' + vaed(x.price) + '</b></li>';
+      return '<li><span>' + e(prname(x)) + ' <bdi class="muted">' + e(x.unit) + '</bdi>' + (C.canShip(x, days) ? '' : ' <span class="tagx">' + T('stallOnly') + '</span>') + '</span><b>' + vaed(x.price) + '</b></li>';
     }).join('');
     var body = saved
       ? '<div class="card ok"><b>' + T('savedTitle') + '</b> ' + T('savedText') +
@@ -188,7 +188,7 @@
     if (!p) return '<p>' + T('notFound') + '</p>';
     var days = daysToRun();
     var rows = p.products.filter(function (x) { return C.canShip(x, days); }).map(function (x) {
-      return '<tr><td>' + e(prname(x)) + '<br><span class="muted small">' + e(x.unit) + '</span></td><td class="num">' + vaed(x.price) +
+      return '<tr><td>' + e(prname(x)) + '<br><bdi class="muted small">' + e(x.unit) + '</bdi></td><td class="num">' + vaed(x.price) +
         '</td><td class="num"><div class="stepper"><button type="button" class="small ghost" data-step="-1" data-for="q_' + x.id + '">−</button>' +
         '<input class="qty" name="q_' + x.id + '" type="number" min="0" max="50" value="0" inputmode="numeric">' +
         '<button type="button" class="small ghost" data-step="1" data-for="q_' + x.id + '">+</button></div></td></tr>';
@@ -283,7 +283,7 @@
         '<td>' + e(c.name) + '<br><a class="small" target="_blank" rel="noopener" href="' + e(C.waLink(c.phone, 'Salam ' + c.name + ', Liwa Basket here about order ' + o.ref + '.')) + '">' + e(c.phone) + '</a></td>' +
         '<td>' + e(C.EMIRATES[o.emirate] || o.emirate) + '<br><span class="muted small">' + e(o.area) + '</span></td><td class="num">' + aed(o.total) + '</td>' +
         '<td><span class="pill st-' + o.status + '">' + o.status + '</span></td><td class="nowrap">' +
-        (NEXT[o.status] && o.status !== 'packed' ? '<button class="small" data-adv="' + e(o.ref) + '">' + NEXT[o.status] + '</button> ' : '') +
+        (NEXT[o.status] && o.status !== 'packed' ? '<button class="small" data-adv="' + e(o.ref) + '">' + ({ confirmed: 'Confirm', packed: 'Mark packed' })[NEXT[o.status]] + '</button> ' : '') +
         '<button class="small ghost" data-cancel="' + e(o.ref) + '">cancel</button></td></tr>';
     }).join('');
     var ob = get('lb.outbox', []).length;
@@ -418,13 +418,13 @@
     for (var i = 0; i < n; i++) {
       var key = new Date(first + i * C.DAY).toISOString().slice(0, 10), d = map[key] || { connections: 0, orders: 0 }, x = 30 + i * bw;
       var hc = d.connections / max * (H - 50), ho = d.orders / max * (H - 50), half = (bw - 4) / 2;
-      g += '<rect x="' + (x + 2).toFixed(1) + '" y="' + (H - 24 - hc).toFixed(1) + '" width="' + half.toFixed(1) + '" height="' + hc.toFixed(1) + '" fill="#d9c29c"><title>' + key + ': ' + d.connections + ' connected</title></rect>';
-      g += '<rect x="' + (x + 2 + half).toFixed(1) + '" y="' + (H - 24 - ho).toFixed(1) + '" width="' + half.toFixed(1) + '" height="' + ho.toFixed(1) + '" fill="#2f7d4f"><title>' + key + ': ' + d.orders + ' repeat orders</title></rect>';
+      g += '<rect x="' + (x + 2).toFixed(1) + '" y="' + (H - 24 - hc).toFixed(1) + '" width="' + half.toFixed(1) + '" height="' + hc.toFixed(1) + '" fill="#f7c9a9"><title>' + key + ': ' + d.connections + ' connected</title></rect>';
+      g += '<rect x="' + (x + 2 + half).toFixed(1) + '" y="' + (H - 24 - ho).toFixed(1) + '" width="' + half.toFixed(1) + '" height="' + ho.toFixed(1) + '" fill="#64b088"><title>' + key + ': ' + d.orders + ' repeat orders</title></rect>';
       if (n <= 31) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" font-size="10" text-anchor="middle" fill="#7b6b5b">' + key.slice(8) + '</text>';
     }
-    g += '<line x1="28" y1="' + (H - 24) + '" x2="' + W + '" y2="' + (H - 24) + '" stroke="#2a1f16"/>';
+    g += '<line x1="28" y1="' + (H - 24) + '" x2="' + W + '" y2="' + (H - 24) + '" stroke="#3a2e2a" stroke-width="2"/>';
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%">' + g + '</svg>' +
-      '<div class="legend"><span><i style="background:#d9c29c"></i>visitors connected at stalls</span><span><i style="background:#2f7d4f"></i>repeat orders from home</span><span class="muted">day of month, ' + days[0].day.slice(0, 7) + '</span></div>';
+      '<div class="legend"><span><i style="background:#f7c9a9"></i>visitors connected at stalls</span><span><i style="background:#64b088"></i>repeat orders from home</span><span class="muted">day of month, ' + days[0].day.slice(0, 7) + '</span></div>';
   }
 
   // ---------- user tests (Milestone 3: tested with real people) ----------

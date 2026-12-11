@@ -3,15 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#5b3a1e">
+<meta name="theme-color" content="#fadcd6">
 <title>Liwa Basket · order again from Liwa</title>
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/baloo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/"><strong>Liwa Basket</strong> <span lang="ar">سلة ليوا</span></a>
+  <svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#fde38c"/><circle cx="50" cy="50" r="29" fill="#fcd06a"/></svg>
+  <svg class="scene" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path class="cut" d="M0 58 C150 24 280 30 420 54 C560 78 660 34 800 32 C950 30 1050 62 1200 40 V120 H0Z" fill="#f8c9b0"/>
+    <path class="cut" d="M0 84 C130 62 260 60 390 78 C530 98 660 62 810 66 C960 70 1070 90 1200 72 V120 H0Z" fill="#f2b18f"/>
+    <path class="cut" d="M0 104 C160 90 300 88 460 98 C620 108 760 92 900 94 C1030 96 1110 104 1200 100 V120 H0Z" fill="#fff8ee"/>
+  </svg>
+  <svg class="palm p1" viewBox="0 0 60 80" aria-hidden="true"><path d="M29 80C31 62 27 46 30 30h3c-3 16 1 32 0 50z" fill="#c98a6b"/><path fill="#7fbb9b" d="M31 30C22 20 10 20 2 28c10-4 20-2 29 3zM31 30c9-10 21-10 28-2-9-4-19-2-28 3zM31 30c-1-12 2-22 7-28-3 10-5 20-6 29z"/><path fill="#a6d8bc" d="M31 30C26 18 18 10 8 10c10 4 17 12 23 21zM31 30c5-12 13-20 23-20-10 4-17 12-22 21z"/><circle cx="28" cy="33" r="2.6" fill="#b5653f"/><circle cx="33" cy="34" r="2.6" fill="#b5653f"/><circle cx="30.5" cy="37" r="2.6" fill="#b5653f"/></svg>
+  <svg class="palm p2" viewBox="0 0 60 80" aria-hidden="true"><path d="M29 80C31 62 27 46 30 30h3c-3 16 1 32 0 50z" fill="#c98a6b"/><path fill="#7fbb9b" d="M31 30C22 20 10 20 2 28c10-4 20-2 29 3zM31 30c9-10 21-10 28-2-9-4-19-2-28 3zM31 30c-1-12 2-22 7-28-3 10-5 20-6 29z"/><path fill="#a6d8bc" d="M31 30C26 18 18 10 8 10c10 4 17 12 23 21zM31 30c5-12 13-20 23-20-10 4-17 12-22 21z"/></svg>
+  <svg class="basket" viewBox="0 0 70 58" aria-hidden="true"><path d="M14 26C14 6 56 6 56 26" fill="none" stroke="#c98a6b" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="22" r="7" fill="#f4b6c6"/><rect x="33" y="11" width="12" height="15" rx="3" fill="#fde38c"/><circle cx="50" cy="21" r="6" fill="#ddcbef"/><path d="M6 24h58l-6 28q-1 3-4 3H16q-3 0-4-3z" fill="#e8b98a"/><path d="M9 34h52M11 43h48" stroke="#c98a6b" stroke-width="3"/></svg>
+  <a class="brand" href="#/"><strong>Liwa Basket</strong> <span class="ar" lang="ar">سلة ليوا</span><small>from Liwa, to your door</small></a>
   <nav>
     <a href="#/home">Producers</a>
     <a href="#/me">My producers</a>

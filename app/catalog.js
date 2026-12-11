@@ -15,7 +15,7 @@ window.LB_CATALOG = {
   producers: [
     {
       code: 'P01', name: 'Liwa Date Farm (sample)', nameAr: 'مزرعة تمور ليوا', village: 'Liwa', category: 'Dates', categoryAr: 'تمور', villageAr: 'ليوا',
-      whatsapp: '971500000001', colour: '#8a5a2b',
+      whatsapp: '971500000001', colour: '#f6c9a0',
       story: 'Family farm picking Khalas and Fard dates. Packed the week you order.',
       storyAr: 'مزرعة عائلية تقطف تمر الخلاص والفرض. نجهّز طلبك في نفس الأسبوع.',
       products: [
@@ -27,7 +27,7 @@ window.LB_CATALOG = {
     },
     {
       code: 'P02', name: "Mezaira'a Honey (sample)", nameAr: 'عسل المزيرعة', village: "Mezaira'a", category: 'Honey', categoryAr: 'عسل', villageAr: 'المزيرعة',
-      whatsapp: '971500000002', colour: '#c58b0e',
+      whatsapp: '971500000002', colour: '#fbe29a',
       story: 'Sidr and samar honey from hives along the Liwa crescent.',
       storyAr: 'عسل سدر وسمر من مناحل على امتداد هلال ليوا.',
       products: [
@@ -38,7 +38,7 @@ window.LB_CATALOG = {
     },
     {
       code: 'P03', name: 'Bakhoor House (sample)', nameAr: 'بيت البخور', village: 'Liwa', category: 'Bakhoor & perfume', categoryAr: 'بخور وعطور', villageAr: 'ليوا',
-      whatsapp: '971500000003', colour: '#6b3f6e',
+      whatsapp: '971500000003', colour: '#ddcbef',
       story: 'Home-blended bakhoor and oils, the same recipe for three generations.',
       storyAr: 'بخور ودهون مخلوطة في البيت بنفس الوصفة منذ ثلاثة أجيال.',
       products: [
@@ -49,7 +49,7 @@ window.LB_CATALOG = {
     },
     {
       code: 'P04', name: 'Umm Hamad Kitchen (sample)', nameAr: 'مطبخ أم حمد', village: "Mezaira'a", category: 'Traditional food', categoryAr: 'أكلات شعبية', villageAr: 'المزيرعة',
-      whatsapp: '971500000004', colour: '#a1452b',
+      whatsapp: '971500000004', colour: '#f7c0b4',
       story: 'Spice mixes and sweets made at home. Fresh luqaimat at the stall only.',
       storyAr: 'خلطات بهارات وحلويات من البيت. اللقيمات الطازجة في البسطة فقط.',
       products: [
@@ -62,7 +62,7 @@ window.LB_CATALOG = {
     },
     {
       code: 'P05', name: 'Sadu Weavers (sample)', nameAr: 'نساجات السدو', village: 'Liwa', category: 'Crafts', categoryAr: 'حرف يدوية', villageAr: 'ليوا',
-      whatsapp: '971500000005', colour: '#9b2335',
+      whatsapp: '971500000005', colour: '#f4b6c6',
       story: 'Hand-woven Al Sadu pieces. Each one takes days on the loom.',
       storyAr: 'قطع سدو منسوجة يدويًا، كل قطعة تأخذ أيامًا على النول.',
       products: [
