@@ -72,6 +72,14 @@ Plans: [pilot plan](docs/pilot-plan.md) · [user testing guide](docs/testing-gui
 | 24 Dec | Liwa Run 2 |
 | 26 Dec | Demo day, Mezaira'a |
 
+## AI assistant (optional)
+
+Many customers will skip the app and just send a message: "السلام عليكم، أبي ٢ كيلو تمر خلاص… التوصيل العين". Salla the basket, Liwa Basket's assistant, uses Claude (Anthropic) to read such a message against the catalogue. It drafts the order (producer, products, quantities, emirate, name, number) and a WhatsApp reply in the customer's own language. Hub staff check and edit the draft and press **Add this order**. The order goes through the same import as every other order and is marked `via: ai-draft` in the data, so it can be counted separately.
+
+Answers are constrained to a fixed JSON shape, products must come from the catalogue, and nothing is saved or sent without a person. Without AI the app works exactly as before, including offline.
+
+To turn it on, go to **Data → AI assistant**. Either paste an Anthropic API key, which stays on that device, or the URL of the team proxy in `proxy/`. See [proxy/README.md](proxy/README.md).
+
 ## Run it locally
 
 No build step and no runtime dependencies.
@@ -100,8 +108,12 @@ app/app.js           screens: visitor (Arabic/English), inbox, run, cards, resul
 app/core.js          pure logic: pricing, shelf life, run dates, WhatsApp messages, import, run lists, metrics
 app/qr.js            QR encoder written for this project (byte mode, level M, versions 1–10)
 app/catalog.js       producers, products, delivery fees, youth pay rates
+app/ai.js            optional AI assistant (Claude), schema-constrained answers
+app/toons.js         cartoon cut-outs, inline SVG
+proxy/               optional Cloudflare Worker that keeps the AI key off phones
 test/core.test.js    unit tests for core.js and qr.js
-test/ui.test.js      end-to-end tests of the real page, including scanning every stall card QR code
+test/ai.test.js      tests for the AI request and error handling
+test/ui.test.js      end-to-end tests of the real page, including scanning every stall card QR code (AI replies mocked)
 docs/                pilot plan, user testing guide
 PLAN.md              the plan
 ```
@@ -112,3 +124,5 @@ PLAN.md              the plan
 - Visitor screens in Arabic and English, with Arabic WhatsApp orders.
 - User test log and a one-page evidence report for judges.
 - End-to-end tests of the real page.
+- Pastel paper cut-out design with Salla the basket, and an optional AI assistant that turns free-text WhatsApp orders into draft orders and replies.
+- Phone numbers typed in Arabic digits (٠٥٠…) are understood.

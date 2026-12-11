@@ -25,7 +25,7 @@
   --r: 20px;
   --lift: 0 12px 22px -14px rgba(92, 58, 34, .45);
   --display: 'Baloo Bhaijaan 2', 'Nunito', ui-rounded, system-ui, sans-serif;
-  --body: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --body: 'Nunito', 'Baloo Bhaijaan 2', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --arabic: 'Baloo Bhaijaan 2', 'Noto Kufi Arabic', 'Noto Sans Arabic', 'Geeza Pro', 'Segoe UI', sans-serif;
 }
 
@@ -234,7 +234,7 @@ button.wide:active { box-shadow: 0 1px 0 #2c8655; }
 .stepper { display: inline-flex; align-items: center; gap: 6px; }
 .stepper button { width: 36px; height: 36px; padding: 0; font-size: 20px; line-height: 1; }
 .stepper input.qty { width: 54px; text-align: center; margin: 0; padding: 6px; }
-.msg { white-space: pre-wrap; background: #dcf8c6; border-radius: 16px 16px 16px 4px; padding: 14px; font: 600 14px var(--body); box-shadow: 0 3px 0 #b5d9a0; }
+.msg { overflow-wrap: anywhere; white-space: pre-wrap; background: #dcf8c6; border-radius: 16px 16px 16px 4px; padding: 14px; font: 600 14px var(--body); box-shadow: 0 3px 0 #b5d9a0; }
 .team-link { margin-top: 30px; text-align: center; }
 .muted-l { opacity: .85; }
 .scroll { overflow-x: auto; }
@@ -296,3 +296,79 @@ nav a.on, nav a.t.on { background: var(--accent); color: #fff; }
 [dir=rtl] input, [dir=rtl] select, [dir=rtl] textarea, [dir=rtl] button, [dir=rtl] .btn, [dir=rtl] .muted, [dir=rtl] p { font-family: var(--arabic); }
 [dir=rtl] input[type=tel] { text-align: left; }
 .stat b { white-space: nowrap; font-size: clamp(24px, 2.6vw, 32px); }
+/* ================= cartoons ================= */
+.toon { display: block; filter: drop-shadow(0 3px 0 rgba(92, 58, 34, .16)); overflow: visible; }
+.toon .float { animation: floaty 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.toon .flutter { animation: flutter 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes floaty { 50% { transform: translateY(-5px) scale(1.08); } }
+@keyframes flutter { 25% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .toon .float, .toon .flutter, .dots i { animation: none; } }
+
+.toon-note { display: flex; align-items: center; gap: 14px; margin: 4px 0 18px; }
+.toon-note > .toon { width: 132px; flex: none; }
+.bubble {
+  position: relative; flex: 1; background: var(--card); border-radius: 22px; padding: 14px 18px; font-weight: 600;
+  box-shadow: 5px 5px 0 var(--butter), var(--lift);
+}
+.bubble::before { /* the tail points at the cartoon */
+  content: ''; position: absolute; left: -12px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-right: 14px solid var(--card); border-left: 0;
+}
+.toon-note.cheer .bubble { background: var(--mint); box-shadow: 5px 5px 0 var(--mint-d), var(--lift); }
+.toon-note.cheer .bubble::before { border-right-color: var(--mint); }
+.toon-note.cheer > .toon { animation: hop .7s ease-out 2; }
+@keyframes hop { 40% { transform: translateY(-14px) rotate(-3deg); } }
+.card .toon-note { margin: 0; }
+.card .toon-note .bubble { box-shadow: none; background: var(--sand); }
+.card .toon-note .bubble::before { border-right-color: var(--sand); }
+@media (max-width: 640px) { .toon-note > .toon { width: 92px; } .bubble { padding: 12px 14px; font-size: 15px; } }
+
+
+/* ================= AI assistant ================= */
+.assist { background: linear-gradient(135deg, #fffdf9 0%, #fffdf9 70%, var(--lilac) 140%); box-shadow: 6px 6px 0 var(--lilac), var(--lift); }
+.assist-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.assist-head > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.assist-head b { font: 800 19px var(--display); }
+.toon.head { width: 54px; height: 54px; flex: none; background: var(--butter); border-radius: 50%; padding: 4px; box-shadow: 0 3px 0 var(--butter-d); filter: none; }
+.ai-badge { align-self: flex-start; font: 800 11px var(--display); letter-spacing: .08em; color: #fff; background: var(--lilac-d); border-radius: 999px; padding: 3px 9px 1px; transform: rotate(4deg); }
+.assist textarea { margin-bottom: 8px; }
+.assist.busy .toon.head { animation: think 1s ease-in-out infinite; }
+@keyframes think { 50% { transform: rotate(-8deg) translateY(-2px); } }
+.dots i { display: inline-block; font-style: normal; animation: dot 1s infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 50% { transform: translateY(-4px); } }
+.ai-out:empty { display: none; }
+.ai-out { margin-top: 12px; }
+.ai-out h3 { margin: 6px 0; font-size: 16px; }
+.ai-out .msg { overflow-wrap: anywhere; white-space: pre-wrap; background: #dcf8c6; border-radius: 16px 16px 16px 4px; padding: 14px; font: 600 14px var(--body); box-shadow: 0 3px 0 #b5d9a0; margin: 0 0 8px; }
+.ai-out .msg[lang=ar] { font-family: var(--arabic); font-size: 16px; border-radius: 16px 16px 4px 16px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+form.filled { animation: glow 1.2s ease-out; }
+@keyframes glow { 0% { box-shadow: 0 0 0 6px var(--lilac), var(--lift); } }
+.toon .wave { animation: wave 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 100%; }
+.toon .confetti { animation: floaty 1.8s ease-in-out infinite; }
+@keyframes wave { 50% { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .toon .wave, .toon .confetti { animation: none; } }
+
+.hero { overflow: visible; }
+.hero-toons { position: absolute; right: 18px; bottom: -14px; display: flex; align-items: flex-end; gap: 2px; pointer-events: none; }
+.hero-toons .toon { width: 150px; }
+.hero-toons .toon.date { width: 46px; margin-bottom: 4px; transform: rotate(8deg); }
+.hero p { max-width: calc(100% - 200px); }
+[dir=rtl] .hero-toons { right: auto; left: 18px; }
+@media (max-width: 640px) {
+  .hero { padding-bottom: 120px; }
+  .hero p { max-width: none; }
+  .hero-toons { right: 14px; bottom: -12px; }
+  .hero-toons .toon { width: 116px; }
+  .hero-toons .toon.date { width: 38px; }
+}
+.card.party { text-align: center; position: relative; }
+.card.party > .toon { width: 150px; margin: -6px auto 4px; }
+.card.party .row { justify-content: center; }
+
+.draft { background: var(--sand); border-radius: 18px; padding: 14px; margin: 10px 0 14px; }
+.draft .prods li { align-items: center; }
+.draft input.qty { width: 74px; text-align: center; }
+.bad { color: var(--accent-d); font-weight: 800; }
+.ai-out .msg[lang=ar] { border-radius: 16px 16px 4px 16px; }

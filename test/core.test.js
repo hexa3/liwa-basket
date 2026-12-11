@@ -23,6 +23,8 @@ test('UAE phone numbers normalise to international form', () => {
   assert.strictEqual(C.normPhone('050 123 4567'), '971501234567');
   assert.strictEqual(C.normPhone('+971 50 123 4567'), '971501234567');
   assert.strictEqual(C.normPhone('00971501234567'), '971501234567');
+  assert.strictEqual(C.normPhone('٠٥٠ ١٢٣ ٤٥٦٧'), '971501234567', 'Arabic-Indic digits');
+  assert.strictEqual(C.normPhone('۰۵۰۱۲۳۴۵۶۷'), '971501234567', 'Persian digits');
   assert.strictEqual(C.normPhone('501234567'), '971501234567');
 });
 

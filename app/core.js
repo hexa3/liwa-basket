@@ -127,9 +127,10 @@
     return { records: out, bad: bad };
   }
 
-  /** UAE mobile to international digits: 050 123 4567 -> 971501234567. */
+  /** UAE mobile to international digits: 050 123 4567 (or ٠٥٠ ١٢٣ ٤٥٦٧) -> 971501234567. */
   function normPhone(p) {
-    var d = String(p || '').replace(/\D/g, '');
+    // Arabic-Indic (٠-٩) and Persian (۰-۹) digits count too: people type numbers both ways
+    var d = String(p || '').replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) & 0xF); }).replace(/\D/g, '');
     if (d.indexOf('00971') === 0) d = d.slice(2);
     if (d.indexOf('971') === 0) return d;
     if (d.indexOf('05') === 0 && d.length === 10) return '971' + d.slice(1);

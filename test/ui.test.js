@@ -11,7 +11,7 @@ const skip = !JSDOM && 'run npm install to enable UI tests';
 
 const dir = path.join(__dirname, '..', 'app');
 
-function boot(now) {
+function boot(now, fetch) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
     .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(path.join(dir, f), 'utf8') + '</script>');
   const errors = [], opened = [];
@@ -20,15 +20,22 @@ function boot(now) {
     beforeParse(w) {
       w.scrollTo = () => {}; w.open = u => opened.push(u); w.confirm = () => true; w.print = () => {};
       if (now) { const real = w.Date; w.Date = class extends real { constructor(...a) { super(...(a.length ? a : [now()])); } static now() { return now(); } }; }
+      if (fetch) w.fetch = fetch;
       w.addEventListener('error', e => errors.push(e.message));
     }
   });
   const w = dom.window;
-  const go = h => { w.location.hash = h; w.dispatchEvent(new w.HashChangeEvent('hashchange')); };
+  // replaceState changes the hash without jsdom's delayed hashchange, so each step renders once
+  const go = h => { w.history.replaceState(null, '', h); w.dispatchEvent(new w.HashChangeEvent('hashchange')); };
   const $ = s => w.document.querySelector(s);
   const $$ = s => [...w.document.querySelectorAll(s)];
   const set = (f, n, v) => { const el = f.querySelector(`[name="${n}"]`); if (el.type === 'checkbox') el.checked = v; else el.value = v; };
-  const submit = f => { f.dispatchEvent(new w.Event('submit', { cancelable: true })); w.dispatchEvent(new w.HashChangeEvent('hashchange')); };
+  // if the app navigated, render the new screen now (a real browser fires hashchange itself)
+  const submit = f => {
+    const before = w.location.hash;
+    f.dispatchEvent(new w.Event('submit', { cancelable: true }));
+    if (w.location.hash !== before) go(w.location.hash);
+  };
   return { w, go, $, $$, set, submit, errors, opened };
 }
 
@@ -137,4 +144,49 @@ test('Arabic visitor screens: right-to-left, Arabic names, Arabic WhatsApp order
   assert.match($('.flash').textContent, /Imported 1 order/);
   assert.strictEqual($('#view').getAttribute('dir'), 'ltr'); // team screens stay English
   assert.deepStrictEqual(errors, []);
+});
+
+test('AI drafts an order from a free-text Arabic WhatsApp message; staff fix it and add it', { skip }, async () => {
+  let sent;
+  const draft = { producer: 'P01', name: 'فاطمة', phone: '٠٥٠١٢٣٤٥٦٧', emirate: 'AAN', area: '', items: [{ product: 'k1', qty: 2 }, { product: 'k3', qty: 1 }],
+    language: 'ar', understood: 'Fatima wants 2 kg Khalas dates and 1 date syrup delivered to Al Ain.', missing: 'area in Al Ain', reply: 'وعليكم السلام فاطمة! طلبك: ٢ كيلو تمر خلاص ودبس تمر. في أي منطقة بالعين؟' };
+  const fetch = (url, init) => { sent = JSON.parse(init.body); return Promise.resolve({ status: 200, json: () => Promise.resolve({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(draft) }] }) }); };
+  const { w, go, $, $$, set, submit, errors } = boot(null, fetch);
+  go('#/hub');
+  assert.ok($('.toon-note .toon'), 'empty inbox shows the basket cartoon');
+  assert.match($('#orderAI').textContent, /off on this device/);
+  w.localStorage.setItem('ai.v1', JSON.stringify({ key: 'sk-test' }));
+  go('#/hub');
+  $('#orderAI textarea').value = 'السلام عليكم، أبي ٢ كيلو تمر خلاص ودبس، التوصيل العين. فاطمة ٠٥٠١٢٣٤٥٦٧';
+  $('#orderAI .ai-go').click();
+  await new Promise(r => setTimeout(r, 20));
+  assert.match(sent.system, /k1 Khalas dates/, 'catalogue is in the prompt');
+  assert.ok(sent.output_config.format.schema.properties.items, 'answer is schema-constrained');
+  const f = $('#draft');
+  assert.strictEqual(f.querySelector('[name=q_k1]').value, '2');
+  assert.match($('#draftTotal').textContent, /Total AED 135/); // 2x40 + 30 + Al Ain delivery 25
+  assert.match($('#replyWa').getAttribute('href'), /^https:\/\/wa\.me\/971501234567\?text=/);
+  set(f, 'area', 'Al Jimi');
+  submit(f);
+  assert.match($('.flash').textContent, /added from the message/);
+  const hub = JSON.parse(w.localStorage.getItem('lb.hub'));
+  assert.strictEqual(hub.orders.length, 1);
+  assert.deepStrictEqual(hub.orders[0].items, { k1: 2, k3: 1 });
+  assert.strictEqual(hub.orders[0].via, 'ai-draft');
+  assert.strictEqual(hub.customers[0].phone, '971501234567');
+  assert.deepStrictEqual(errors, []);
+});
+
+test('AI draft with something missing is not saved until staff fill it in', { skip }, async () => {
+  const draft = { producer: 'unknown', name: '', phone: '', emirate: 'unknown', area: '', items: [], language: 'en', understood: 'Someone wants honey.', missing: 'producer, name, number, emirate', reply: 'Hi! Which honey would you like?' };
+  const fetch = () => Promise.resolve({ status: 200, json: () => Promise.resolve({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(draft) }] }) });
+  const { w, go, $, submit } = boot(null, fetch);
+  w.localStorage.setItem('ai.v1', JSON.stringify({ key: 'sk-test' }));
+  go('#/hub');
+  $('#orderAI textarea').value = 'honey pls';
+  $('#orderAI .ai-go').click();
+  await new Promise(r => setTimeout(r, 20));
+  submit($('#draft'));
+  assert.match($('#draftTotal').textContent, /Still missing: producer, customer name, WhatsApp number, emirate, at least one product/);
+  assert.strictEqual(JSON.parse(w.localStorage.getItem('lb.hub') || '{"orders":[]}').orders.length, 0);
 });

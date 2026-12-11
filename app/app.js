@@ -48,6 +48,45 @@
   function demoNote() {
     return hub.demo ? '<div class="note">Demo data: customers and orders here are invented to show the hub. Clear them in Data before the pilot.</div>' : '';
   }
+  // ---------- cartoons and the AI assistant ----------
+  var TOON = window.Toons;
+  function toonNote(svg, html, cls) { return '<div class="toon-note ' + (cls || '') + '">' + svg + '<div class="bubble">' + html + '</div></div>'; }
+  function aiSettings() { return window.AI.getSettings(localStorage); }
+  function assistHTML(id, title, hint, opts) {
+    var on = window.AI.ready(aiSettings());
+    return '<div class="assist card" id="' + id + '"><div class="assist-head">' + TOON.basket({ head: true }) +
+      '<div><b>' + title + '</b><span class="muted small">' + hint + '</span></div><span class="ai-badge">AI</span></div>' +
+      (on ? (opts.placeholder ? '<textarea rows="3" dir="auto" placeholder="' + e(opts.placeholder) + '"></textarea>' : '') +
+        '<div class="row"><button type="button" class="ai-go">' + opts.button + '</button><span class="ai-status muted small" role="status"></span></div>'
+        : '<p class="muted small" style="margin:0">The AI assistant is off on this device. <a href="#/data">Turn it on in Data</a>. Everything else works without it.</p>') +
+      '<div class="ai-out"></div></div>';
+  }
+  function bindAssist(id, run, show) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    var go = box.querySelector('.ai-go'), st = box.querySelector('.ai-status'), out = box.querySelector('.ai-out'), ta = box.querySelector('textarea');
+    if (!go) return;
+    go.onclick = function () {
+      var text = ta ? ta.value.trim() : '';
+      if (ta && !text) { st.textContent = 'Paste the message first.'; return; }
+      go.disabled = true; box.classList.add('busy'); st.innerHTML = 'Reading<span class="dots"><i>.</i><i>.</i><i>.</i></span>'; out.innerHTML = '';
+      run(text).then(function (r) {
+        go.disabled = false; box.classList.remove('busy');
+        if (r.error) { st.textContent = ''; out.innerHTML = '<div class="flash err">' + e(r.error) + '</div>'; return; }
+        st.textContent = 'Done. Please check it before you use it.';
+        show(r.data, out, text);
+      });
+    };
+  }
+  function bindCopy(root) {
+    root.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.onclick = function () {
+        var t = b.getAttribute('data-copy');
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select and copy the text'; });
+      };
+    });
+  }
+
   function download(name, text, type) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
@@ -120,7 +159,7 @@
   var routes = {};
   routes.home = function () {
     return sampleNote() + '<div class="row between">' + langBtn() + '</div>' +
-      '<section class="hero"><div class="ar">سلة ليوا</div><h1>Liwa Basket</h1><p>' + T('heroText') + '</p></section>' +
+      '<section class="hero"><div class="hero-toons">' + TOON.basket() + TOON.date() + '</div><div class="ar">سلة ليوا</div><h1>Liwa Basket</h1><p>' + T('heroText') + '</p></section>' +
       '<h2>' + T('producers') + '</h2><div class="plist">' + CAT.producers.map(function (p) {
         return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(ar() ? p.categoryAr + ' · ' + p.villageAr : p.category + ' · ' + p.village) + '</span></a>';
       }).join('') + '</div>' +
@@ -245,7 +284,7 @@
   routes.sent = function (ref) {
     var s = me.sent.find(function (x) { return x.ref === ref; });
     if (!s) return '<p>' + T('orderMissing') + '</p>';
-    return '<div class="card ok"><h1>' + T('orderTitle') + ' <span dir="ltr">' + e(ref) + '</span></h1><p>' + T('sentText') + '</p>' +
+    return '<div class="card ok party">' + TOON.basket({ mood: 'party' }) + '<h1>' + T('orderTitle') + ' <span dir="ltr">' + e(ref) + '</span></h1><p>' + T('sentText') + '</p>' +
       '<div class="row"><a class="btn" target="_blank" rel="noopener" href="' + e(C.waLink(S.hubWhatsApp, s.text)) + '">' + T('openAgain') + '</a><a class="btn ghost" href="#/me">' + T('myProducers') + '</a></div></div>' +
       '<pre class="msg" dir="auto">' + e(s.text) + '</pre>';
   };
@@ -292,6 +331,8 @@
       '<form class="card" id="paste"><textarea name="text" rows="5" placeholder="Paste WhatsApp messages here"></textarea>' +
       '<div class="row" style="margin-top:8px"><button>Import messages</button>' +
       (ob ? '<button type="button" class="ghost" id="ob">Import ' + ob + ' message(s) sent from this device (demo)</button>' : '') + '</div></form>' +
+      assistHTML('orderAI', 'Message without a code?', 'Customers often just write "2 kg dates to Al Ain please", in Arabic or English. Paste it here: Salla drafts the order and a reply. You check both before anything is saved or sent.',
+        { button: 'Draft the order', placeholder: 'e.g. السلام عليكم، أبي ٢ كيلو تمر خلاص ودبس، التوصيل العين. فاطمة ٠٥٠١٢٣٤٥٦٧' }) +
       '<form class="card" id="quick"><h2 style="margin-top:0">Quick add at the stall</h2><p class="muted small">For visitors who would rather not scan: the stall helper adds them here.</p><div class="grid">' +
       '<label>Producer<select name="producer">' + CAT.producers.map(function (p) { return '<option value="' + p.code + '">' + e(p.name) + '</option>'; }).join('') + '</select></label>' +
       '<label>Visitor name<input name="name" required></label><label>WhatsApp<input name="phone" type="tel" required></label>' +
@@ -301,7 +342,102 @@
       (rows ? '<table><tr><th>Order</th><th>Producer · items</th><th>Customer</th><th>To</th><th class="num">Total</th><th>Status</th><th></th></tr>' + rows + '</table>' : '<span class="muted">No open orders.</span>') + '</div>' +
       '<p><a class="btn" href="#/run">Plan the next Liwa Run →</a></p>';
   };
+  // The AI reads a free-text WhatsApp message against the catalogue and returns a draft.
+  function orderSystem() {
+    var cat = CAT.producers.map(function (p) {
+      return p.code + ' ' + p.name + ' / ' + p.nameAr + ' (' + p.category + ', ' + p.village + '):\n' + p.products.map(function (x) {
+        return '  ' + x.id + ' ' + x.name + ' / ' + x.nameAr + ', ' + x.unit + ', AED ' + x.price;
+      }).join('\n');
+    }).join('\n');
+    return 'You help the Liwa Basket hub in Liwa, Al Dhafra (UAE). Customers met local producers at the Liwa festival and now reorder by WhatsApp, ' +
+      'often in Gulf Arabic, English or a mix, without the order code the app normally adds. Read one customer message and draft the order.\n\n' +
+      'Catalogue (producer code, products with id, unit and price):\n' + cat + '\n\n' +
+      'Emirate codes: ' + Object.keys(C.EMIRATES).map(function (k) { return k + ' = ' + C.EMIRATES[k] + ' / ' + C.EMIRATES_AR[k]; }).join('; ') + '.\n\n' +
+      'Rules: one producer per order; if several are asked for, pick the first and say so in missing. Match products by meaning (for example "تمر" = Khalas dates, "دبس" = date syrup). ' +
+      'qty is the number of catalogue units (2 kg of a 1 kg product = 2). Use "unknown" for producer or emirate if not given, empty strings for anything else not given, and never invent a name, phone or quantity. ' +
+      'Phone: digits as written. understood: one English sentence summarising the request. missing: what the hub must still ask, or an empty string. ' +
+      'reply: a short, warm WhatsApp reply in the customer\'s own language that repeats what we understood with prices, asks for anything missing, ' +
+      'and says delivery is on the next weekly Liwa Run (Thursday) with payment on delivery. Promise nothing else.';
+  }
+  var ORDER_SCHEMA = {
+    type: 'object', additionalProperties: false,
+    required: ['producer', 'name', 'phone', 'emirate', 'area', 'items', 'language', 'understood', 'missing', 'reply'],
+    properties: {
+      producer: { type: 'string', enum: CAT.producers.map(function (p) { return p.code; }).concat('unknown') },
+      name: { type: 'string' }, phone: { type: 'string' },
+      emirate: { type: 'string', enum: Object.keys(C.EMIRATES).concat('unknown') },
+      area: { type: 'string' },
+      items: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['product', 'qty'], properties: {
+        product: { type: 'string', enum: [].concat.apply([], CAT.producers.map(function (p) { return p.products.map(function (x) { return x.id; }); })) },
+        qty: { type: 'integer' } } } },
+      language: { type: 'string', enum: ['ar', 'en', 'mixed'] },
+      understood: { type: 'string' }, missing: { type: 'string' }, reply: { type: 'string' }
+    }
+  };
+  function draftItems(code, qty) {
+    var p = C.producer(CAT, code);
+    if (!p) return '<p class="muted small">Pick the producer to see their products.</p>';
+    return '<ul class="prods">' + p.products.map(function (x) {
+      return '<li><span><b>' + e(x.name) + '</b> <span class="muted small">' + e(x.unit) + ' · ' + aed(x.price) + '</span></span>' +
+        '<input class="qty" type="number" min="0" name="q_' + x.id + '" value="' + (qty[x.id] || 0) + '"></li>';
+    }).join('') + '</ul>';
+  }
+  function showDraft(d, out, text) {
+    var qty = {};
+    d.items.forEach(function (it) { qty[it.product] = (qty[it.product] || 0) + Math.max(0, it.qty | 0); });
+    out.innerHTML = '<p class="small"><b>Understood:</b> ' + e(d.understood) + '</p>' +
+      (d.missing ? '<div class="note slim">Still to ask: ' + e(d.missing) + '</div>' : '') +
+      '<form id="draft" class="draft"><div class="grid">' +
+      '<label>Producer<select name="producer"><option value="">choose…</option>' + CAT.producers.map(function (p) { return '<option value="' + p.code + '"' + (p.code === d.producer ? ' selected' : '') + '>' + e(p.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Customer name<input name="name" value="' + e(d.name) + '"></label>' +
+      '<label>WhatsApp<input name="phone" type="tel" value="' + e(C.normPhone(d.phone).length >= 11 ? C.normPhone(d.phone) : d.phone) + '"></label>' +
+      '<label>Emirate<select name="emirate"><option value="">choose…</option>' + Object.keys(C.EMIRATES).map(function (k) { return '<option value="' + k + '"' + (k === d.emirate ? ' selected' : '') + '>' + e(C.EMIRATES[k]) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Area / landmark<input name="area" value="' + e(d.area) + '"></label></div>' +
+      '<div id="draftItems">' + draftItems(d.producer, qty) + '</div><p class="total" id="draftTotal"></p>' +
+      '<div class="row"><button>Add this order</button><span class="muted small">Saved as new, like any other order.</span></div></form>' +
+      '<h3>Suggested reply</h3><pre class="msg" dir="auto"' + (d.language === 'ar' ? ' lang="ar"' : '') + '>' + e(d.reply) + '</pre>' +
+      '<div class="row"><a class="btn small" id="replyWa" target="_blank" rel="noopener">Reply on WhatsApp</a><button type="button" class="small ghost" data-copy="' + e(d.reply) + '">Copy</button></div>';
+    bindCopy(out);
+    var f = out.querySelector('#draft');
+    function current() {
+      var o = form(f), items = {};
+      Object.keys(o).forEach(function (k) { if (k.indexOf('q_') === 0 && +o[k] > 0) items[k.slice(2)] = Math.floor(+o[k]); });
+      return { o: o, items: items };
+    }
+    function update() {
+      var c = current(), pr = c.o.producer ? C.priceOrder(CAT, c.o.producer, c.items, c.o.emirate, 0) : null;
+      out.querySelector('#draftTotal').textContent = pr && pr.lines.length ? 'Total ' + aed(pr.total) + ' (' + aed(pr.subtotal) + ' + delivery ' + aed(pr.delivery) + ')' : '';
+      var wa = out.querySelector('#replyWa'), ph = C.normPhone(c.o.phone);
+      wa.href = ph.length >= 11 ? C.waLink(ph, d.reply) : 'https://wa.me/?text=' + encodeURIComponent(d.reply);
+    }
+    f.oninput = update;
+    f.querySelector('[name=producer]').onchange = function () {
+      var c = current();
+      out.querySelector('#draftItems').innerHTML = draftItems(this.value, Object.assign(qty, c.items));
+      update();
+    };
+    update();
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var c = current(), o = c.o, phone = C.normPhone(o.phone), problems = [];
+      if (!o.producer) problems.push('producer');
+      if (!o.name.trim()) problems.push('customer name');
+      if (phone.length < 11) problems.push('WhatsApp number');
+      if (!o.emirate) problems.push('emirate');
+      if (!Object.keys(c.items).length) problems.push('at least one product');
+      if (problems.length) { out.querySelector('#draftTotal').innerHTML = '<span class="bad">Still missing: ' + e(problems.join(', ')) + '.</span>'; return; }
+      var ref = C.orderRef();
+      C.ingest(hub, CAT, [{ kind: 'order', ref: ref, producer: o.producer, name: o.name.trim(), phone: phone, emirate: o.emirate, area: o.area.trim(), items: c.items, at: Date.now() }], Date.now());
+      var made = hub.orders.find(function (x) { return x.ref === ref; });
+      if (made) { made.via = 'ai-draft'; made.message = text; }
+      saveHub(); flash('Order ' + ref + ' added from the message. Send the reply so the customer knows.'); render();
+    };
+  }
+
   routes.hub.bind = function () {
+    bindAssist('orderAI', function (text) {
+      return window.AI.ask({ system: orderSystem(), schema: ORDER_SCHEMA, user: text }, aiSettings());
+    }, showDraft);
     function doImport(text) {
       var parsed = C.parseMessages(text);
       var r = C.ingest(hub, CAT, parsed.records, Date.now());
@@ -492,7 +628,7 @@
 
   function emptyNote() {
     if (hub.orders.length || hub.connections.length) return '';
-    return '<div class="note">No data on this device yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see the hub with a realistic (invented) week of the pilot.</div>';
+    return toonNote(TOON.basket(), '<b>Marhaba! I am Salla.</b> No data on this device yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see the hub with a realistic (invented) week of the pilot.');
   }
 
   // ---------- data ----------
@@ -500,10 +636,28 @@
     return flashHTML() + '<h1>Data</h1>' +
       '<div class="card"><h2 style="margin-top:0">Export</h2><div class="row"><button data-x="json">Hub backup (JSON)</button><button class="ghost" data-x="orders">Orders CSV</button><button class="ghost" data-x="customers">Customers CSV</button></div></div>' +
       '<div class="card"><h2 style="margin-top:0">Restore</h2><input type="file" id="imp" accept="application/json"></div>' +
+      aiSettingsHTML() +
       '<div class="card"><h2 style="margin-top:0">Demo and reset</h2><div class="row"><button class="ghost" id="demo">Load demo hub data</button><button class="danger" id="wipe">Delete hub data on this device</button><button class="danger" id="wipeMe">Forget my visitor details</button></div></div>' +
       '<div class="card"><h2 style="margin-top:0">Catalogue</h2><p class="muted">Producers, prices, fees and the hub WhatsApp number live in <code>app/catalog.js</code>. Edit it and redeploy so every phone gets the update.</p></div>';
   };
+  function aiSettingsHTML() {
+    var a = aiSettings();
+    return '<form class="card" id="aiset"><div class="assist-head">' + TOON.basket({ head: true }) + '<div><h2 style="margin:0">AI assistant</h2>' +
+      '<span class="muted small">Salla reads customer messages that have no order code (Arabic or English) and drafts the order and a reply. A person checks every draft before it is saved or sent. Uses Claude by Anthropic. Needs internet; the rest of Liwa Basket does not.</span></div></div>' +
+      '<div class="grid" style="grid-template-columns:1fr"><label>Anthropic API key<input name="key" type="password" autocomplete="off" placeholder="sk-ant-…" value="' + e(a.key) + '"></label>' +
+      '<label>or team proxy URL<input name="proxy" type="url" placeholder="https://liwa-basket-ai.example.workers.dev" value="' + e(a.proxy) + '"></label></div>' +
+      '<p class="muted small">The key stays on this device and is sent only to api.anthropic.com. On shared or public devices use the team proxy instead (see proxy/README.md).</p>' +
+      '<div class="row"><button>Save</button><button type="button" class="ghost" id="aitest">Test the connection</button><span class="muted small" id="aimsg" role="status"></span></div></form>';
+  }
   routes.data.bind = function () {
+    var af = document.getElementById('aiset');
+    af.onsubmit = function (ev) { ev.preventDefault(); window.AI.setSettings(localStorage, form(af)); flash(window.AI.ready(aiSettings()) ? 'AI assistant is on for this device.' : 'AI assistant is off.'); render(); };
+    document.getElementById('aitest').onclick = function () {
+      var m = document.getElementById('aimsg'), o = form(af);
+      m.textContent = 'Testing…';
+      window.AI.ask({ system: 'Answer with ok set to true.', user: 'Connection test.', schema: { type: 'object', properties: { ok: { type: 'boolean' } }, required: ['ok'], additionalProperties: false } }, { key: o.key.trim(), proxy: o.proxy.trim() })
+        .then(function (r) { m.textContent = r.error ? r.error : 'Connected. Press Save to keep it.'; });
+    };
     view.querySelectorAll('[data-x]').forEach(function (b) {
       b.onclick = function () {
         var k = b.getAttribute('data-x'), d = new Date().toISOString().slice(0, 10);
