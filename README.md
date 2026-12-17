@@ -18,7 +18,15 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 | What already exists | [docs/existing-solutions.md](docs/existing-solutions.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | How we measure it | [docs/how-we-measure.md](docs/how-we-measure.md) |
+| User tests | [docs/user-tests.md](docs/user-tests.md) |
 | Hub WhatsApp | +971 56 123 0200 |
+
+## Where Liwa Basket stands
+
+- **Working:** producer pages in Arabic and English, save and reorder on WhatsApp, the hub inbox, Liwa Run lists, results and the evidence report. The hub sets its own producers, products, prices and WhatsApp number in **Setup**. 25 automated tests pass, including scanning every printed QR card.
+- **Tested with real people:** two people outside the team used Liwa Basket on their own phones in recorded video calls on 14 December: a regular visitor who goes to Liwa every December, and a university student who recently moved to the UAE. Both found it simple, with nothing confusing or slow, and the regular visitor would use it on their next trip to Liwa.
+- **Next, because of them:** one wanted more to do in the app as a frequent buyer, and the other pointed out that many visitors speak neither Arabic nor English. So features for frequent buyers, and pages in Malayalam and Filipino, come next. They are not built yet. Details: [docs/user-tests.md](docs/user-tests.md).
+- **Not started yet:** we have not signed up real producers. Orders already reach the hub WhatsApp, +971 56 123 0200.
 
 ## Two-minute tour for judges
 
@@ -54,7 +62,7 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 
 Visitors in the UAE already use WhatsApp, so there's nothing new to learn. It also means Liwa Basket needs no server, no database and no payment gateway: the app is static files on GitHub Pages, and every connection and order is a real message the hub can read, search and answer. Every number on the Results screen traces back to a chat.
 
-## Proof that it works
+## How we will prove it works
 
 The challenge asks for "real repeat orders from real customers", so that is exactly what the app counts.
 
