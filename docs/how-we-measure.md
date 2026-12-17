@@ -23,7 +23,7 @@ Example run, 30 orders to 25 doors across Abu Dhabi, Al Ain and Dubai:
 | Fuel, Liwa → Abu Dhabi → Dubai and back (about 650 km) | about 200 |
 | **Balance** | about 0 |
 
-The run is designed to break even on delivery fees alone, so the producers keep the full price of their products. If a run is too small, orders can be handed to a courier from Mezaira'a instead; the drop list works for both. All rates live in `catalog.js` and can change after the first runs.
+The run is designed to break even on delivery fees alone, so the producers keep the full price of their products. If a run is too small, orders can be handed to a courier from Mezaira'a instead; the drop list works for both. All rates are set by the hub in **Setup** and can change after the first runs.
 
 ## What is measured, and how
 

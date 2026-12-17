@@ -11,9 +11,12 @@ const skip = !JSDOM && 'run npm install to enable UI tests';
 
 const dir = path.join(__dirname, '..', 'app');
 
-function boot(now, fetch) {
+// Tests order from the example catalogue in test/fixtures unless they ask for the shipped (empty) one.
+const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.js');
+function boot(now, fetch, opts = {}) {
+  const src = f => f === 'catalog.js' && !opts.shipped ? FIXTURE : path.join(dir, f);
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
-    .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(path.join(dir, f), 'utf8') + '</script>');
+    .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(src(f), 'utf8').replace(/<\/script/g, '<\\/script') + '</script>');
   const errors = [], opened = [];
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', url: 'https://example.github.io/liwa-basket/app/index.html', pretendToBeVisual: true,
@@ -21,6 +24,7 @@ function boot(now, fetch) {
       w.scrollTo = () => {}; w.open = u => opened.push(u); w.confirm = () => true; w.print = () => {};
       if (now) { const real = w.Date; w.Date = class extends real { constructor(...a) { super(...(a.length ? a : [now()])); } static now() { return now(); } }; }
       if (fetch) w.fetch = fetch;
+      if (opts.storage) for (const k in opts.storage) w.localStorage.setItem(k, opts.storage[k]);
       w.addEventListener('error', e => errors.push(e.message));
     }
   });
@@ -189,4 +193,101 @@ test('AI draft with something missing is not saved until staff fill it in', { sk
   submit($('#draft'));
   assert.match($('#draftTotal').textContent, /Still missing: producer, customer name, WhatsApp number, emirate, at least one product/);
   assert.strictEqual(JSON.parse(w.localStorage.getItem('lb.hub') || '{"orders":[]}').orders.length, 0);
+});
+
+// ---------- Setup: the hub's own producers, prices and WhatsApp number ----------
+function setUpShop(b) {
+  const { go, $, set, submit } = b;
+  go('#/setup');
+  let f = $('#hubset');
+  set(f, 'hubWhatsApp', '050 999 8888'); set(f, 'fee_DXB', '15');
+  submit(f);
+  assert.match($('.flash').textContent, /now go to \+971509998888/);
+  go('#/setup/new');
+  f = $('#pedit');
+  set(f, 'name', 'Umm Ali Honey'); set(f, 'category', 'Honey'); set(f, 'village', 'Liwa'); set(f, 'whatsapp', '0501234567');
+  const rowSet = (tr, k, v) => { const el = tr.querySelector(`[data-f="${k}"]`); if (el.type === 'checkbox') el.checked = v; else el.value = v; };
+  let rows = b.$$('#prows tr');
+  rowSet(rows[0], 'name', 'Sidr honey'); rowSet(rows[0], 'nameAr', 'عسل سدر'); rowSet(rows[0], 'unit', '500 g'); rowSet(rows[0], 'price', '150');
+  $('#addrow').click(); rows = b.$$('#prows tr');
+  rowSet(rows[1], 'name', 'Fresh bread'); rowSet(rows[1], 'price', '10'); rowSet(rows[1], 'stallOnly', true);
+  submit(f);
+  assert.strictEqual(b.w.location.hash, '#/setup');
+  assert.match($('.flash').textContent, /Added Umm Ali Honey with 2 product/);
+}
+
+test('shipped app has no sample producers and points the hub to Setup', { skip }, () => {
+  const { go, $, $$, errors } = boot(null, null, { shipped: true });
+  go('#/home');
+  assert.strictEqual($$('.pcard').length, 0);
+  assert.match($('#view').textContent, /No producers here yet/);
+  go('#/hub');
+  assert.match($('.note').textContent, /open Setup and add your producers/);
+  for (const r of ['#/me', '#/run', '#/cards', '#/results', '#/report', '#/data', '#/setup', '#/p/P01', '#/order/P01']) go(r);
+  assert.deepStrictEqual(errors, []);
+});
+
+test('Setup: add your own producer, products and WhatsApp number; orders go to that number', { skip }, () => {
+  const b = boot(null, null, { shipped: true });
+  const { go, $, $$, set, submit, opened, errors } = b;
+  setUpShop(b);
+  go('#/home');
+  assert.match($('.plist').textContent, /Umm Ali Honey/);
+  go('#/order/P01');
+  assert.strictEqual($$('input.qty').length, 1, 'stall-only bread is not offered for delivery');
+  const f = $('#ord');
+  set(f, 'q_i1', 2); set(f, 'name', 'Sara'); set(f, 'phone', '0502223333'); set(f, 'emirate', 'DXB');
+  f.dispatchEvent(new b.w.Event('input'));
+  assert.match($('#sum').textContent, /Total.*AED 300/); // 300 reaches the free-delivery threshold
+  submit(f);
+  const msg = decodeURIComponent(opened.at(-1));
+  assert.match(msg, /^https:\/\/wa\.me\/971509998888\?/);
+  assert.match(msg, /2 × Sidr honey \(500 g\) = AED 300/);
+  assert.match(msg, /#LB1\|O\|LB-\w+\|P01\|Sara\|971502223333\|DXB\|\|i1:2\|/);
+
+  // edit the price; the order screen follows
+  go('#/setup/P01');
+  b.$$('#prows tr')[0].querySelector('[data-f="price"]').value = '120';
+  submit($('#pedit'));
+  go('#/order/P01'); set($('#ord'), 'q_i1', 1); $('#ord').dispatchEvent(new b.w.Event('input'));
+  assert.match($('#sum').textContent, /Total.*AED 135/); // 120 plus the edited Dubai fee of 15
+
+  // the hub imports it against the same catalogue
+  go('#/hub'); $('#ob').click();
+  assert.match($('.flash').textContent, /Imported 1 order/);
+  // a row with no price is refused, and what was typed stays on screen
+  go('#/setup/P01');
+  b.$$('#prows tr')[0].querySelector('[data-f="price"]').value = '';
+  submit($('#pedit'));
+  assert.match($('#perr').textContent, /Add a price for: Sidr honey/);
+  assert.strictEqual(b.w.location.hash, '#/setup/P01');
+  assert.deepStrictEqual(errors, []);
+});
+
+test('a setup link carries the whole setup to another phone', { skip }, async () => {
+  const a = boot(null, null, { shipped: true });
+  setUpShop(a);
+  a.go('#/setup');
+  a.$('#copyLink').click();
+  const link = a.$('#linkbox').value; // shown at once, whether or not the clipboard is allowed
+  assert.strictEqual(a.$('#linkbox').hidden, false);
+  assert.match(link, /#\/use\?k=[\w-]+$/);
+
+  const b = boot(null, null, { shipped: true });
+  b.go(link.slice(link.indexOf('#')) + '&go=P01');
+  await new Promise(r => setTimeout(r, 10));
+  b.go(b.w.location.hash);
+  assert.strictEqual(b.w.location.hash, '#/p/P01');
+  assert.match(b.$('h1').textContent, /Umm Ali Honey/);
+  const saved = JSON.parse(b.w.localStorage.getItem('lb.catalog'));
+  assert.strictEqual(saved.settings.hubWhatsApp, '971509998888');
+  assert.strictEqual(saved.settings.deliveryFees.DXB, 15);
+
+  // a phone that already has a different list is asked first
+  const c = boot(null, null, { shipped: true, storage: { 'lb.catalog': JSON.stringify({ settings: {}, producers: [{ code: 'P01', name: 'Old', products: [] }] }) } });
+  c.go(link.slice(link.indexOf('#')));
+  assert.match(c.$('h1').textContent, /Update the producers on this phone/);
+  c.$('#useYes').click(); c.go(c.w.location.hash);
+  assert.match(c.$('.plist').textContent, /Umm Ali Honey/);
+  assert.deepStrictEqual([...a.errors, ...b.errors, ...c.errors], []);
 });

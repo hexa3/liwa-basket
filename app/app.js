@@ -2,13 +2,33 @@
    hub screens (inbox, Liwa Run, stall cards, results) in one static page. */
 (function () {
   'use strict';
-  var C = window.LBCore, CAT = window.LB_CATALOG, S = CAT.settings;
+  var C = window.LBCore, PUBLISHED = window.LB_CATALOG;
   var view = document.getElementById('view');
   var flashMsg = null;
 
   // ---------- storage ----------
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function put(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+  // ---------- catalogue ----------
+  // A phone uses the published catalog.js until the hub edits it in Setup (or opens a setup link):
+  // from then on it keeps its own copy in localStorage under lb.catalog.
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function normCat(c) {
+    c = c || {};
+    var base = clone(PUBLISHED.settings), s = Object.assign(base, c.settings || {});
+    s.deliveryFees = Object.assign({}, PUBLISHED.settings.deliveryFees, (c.settings || {}).deliveryFees || {});
+    var producers = (Array.isArray(c.producers) ? c.producers : []).filter(function (p) { return p && p.code && p.name; }).map(function (p) {
+      p.products = (Array.isArray(p.products) ? p.products : []).filter(function (x) { return x && x.id && x.name; });
+      return p;
+    });
+    return { settings: s, producers: producers };
+  }
+  var CAT, S;
+  function useCat(c) { CAT = normCat(c); S = CAT.settings; }
+  var ownCat = get('lb.catalog', null);
+  useCat(ownCat ? ownCat : clone(PUBLISHED));
+  function saveCat() { ownCat = CAT; put('lb.catalog', CAT); }
   function blankHub() { return { customers: [], connections: [], orders: [], runs: [], tests: [], demo: false }; }
   var me = get('lb.visitor', { name: '', phone: '', emirate: 'AUH', area: '', saved: [], sent: [] });
   var hub = Object.assign(blankHub(), get('lb.hub', {}));
@@ -42,8 +62,13 @@
   }
   function baseUrl() { return location.href.split('#')[0]; }
   function producerUrl(code, src) { return baseUrl() + '#/p/' + code + (src ? '?src=' + src : ''); }
-  function sampleNote() {
-    return CAT.sample ? '<div class="note slim" dir="ltr" lang="en">Sample catalogue: placeholder producers and prices until the pilot starts.</div>' : '';
+  function sampleNote() { return ''; }
+  /** Team screens: point at Setup while there is nothing to work with yet. */
+  function setupNote() {
+    var miss = [];
+    if (!CAT.producers.length) miss.push('add your producers and their products');
+    if (C.normPhone(S.hubWhatsApp).length < 11) miss.push('set the hub WhatsApp number that orders go to');
+    return miss.length ? '<div class="note">To get started, <a href="#/setup">open Setup</a> and ' + miss.join(', then ') + '.</div>' : '';
   }
   function demoNote() {
     return hub.demo ? '<div class="note">Demo data: customers and orders here are invented to show the hub. Clear them in Data before the pilot.</div>' : '';
@@ -106,7 +131,8 @@
       consent: 'I agree to get order updates and a message when new season products arrive.',
       saveSend: 'Save and send on WhatsApp', freeOver: 'Free delivery over',
       savedFlash: 'Saved. WhatsApp opens with a short message: press send so the team has your number.',
-      myProducers: 'My Liwa producers', orderAgain: 'Order again', noneSaved: 'No producers saved yet. Scan the QR code at a stall, or <a href="#/home">browse producers</a>.',
+      myProducers: 'My Liwa producers', noProducers: 'No producers here yet. Scan the QR code at a stall, or open the link the Liwa Basket team sent you.',
+      orderAgain: 'Order again', noneSaved: 'No producers saved yet. Scan the QR code at a stall, or <a href="#/home">browse producers</a>.',
       myOrders: 'My orders', ref: 'Ref', producer: 'Producer', total: 'Total', sentCol: 'Sent',
       product: 'Product', price: 'Price', qty: 'Qty', name: 'Name', emirate: 'Emirate', area: 'Area / landmark', areaPh: 'e.g. Khalifa City A',
       products: 'Products', delivery: 'Delivery', free: ' (free)', chooseQty: 'Choose quantities above.', chooseOne: 'Choose at least one product.',
@@ -124,7 +150,8 @@
       consent: 'أوافق على استلام تحديثات الطلب ورسالة عند وصول منتجات الموسم الجديد.',
       saveSend: 'احفظ وأرسل على واتساب', freeOver: 'التوصيل مجاني فوق',
       savedFlash: 'تم الحفظ. بيفتح واتساب برسالة قصيرة: اضغط إرسال حتى يوصل رقمك للفريق.',
-      myProducers: 'منتجاتي من ليوا', orderAgain: 'اطلب مرة ثانية', noneSaved: 'ما حفظت أي منتج بعد. امسح رمز QR في البسطة، أو <a href="#/home">تصفّح المنتجين</a>.',
+      myProducers: 'منتجاتي من ليوا', noProducers: 'ما في منتجين هنا بعد. امسح رمز QR في البسطة، أو افتح الرابط اللي أرسله لك فريق سلة ليوا.',
+      orderAgain: 'اطلب مرة ثانية', noneSaved: 'ما حفظت أي منتج بعد. امسح رمز QR في البسطة، أو <a href="#/home">تصفّح المنتجين</a>.',
       myOrders: 'طلباتي', ref: 'الرقم', producer: 'المنتج', total: 'المجموع', sentCol: 'أُرسل',
       product: 'المنتج', price: 'السعر', qty: 'الكمية', name: 'الاسم', emirate: 'الإمارة', area: 'المنطقة / علامة مميزة', areaPh: 'مثال: مدينة خليفة أ',
       products: 'المنتجات', delivery: 'التوصيل', free: ' (مجاني)', chooseQty: 'اختر الكميات من فوق.', chooseOne: 'اختر منتجًا واحدًا على الأقل.',
@@ -136,8 +163,11 @@
   if (!me.lang) me.lang = /^ar/i.test(navigator.language || '') ? 'ar' : 'en';
   function ar() { return me.lang === 'ar'; }
   function T(k) { return TXT[me.lang][k]; }
-  function pname(p) { return ar() ? p.nameAr : p.name; }
+  // Arabic fields are optional in Setup: fall back to the English when one is empty
+  function pname(p) { return ar() && p.nameAr ? p.nameAr : p.name; }
   function prname(x) { return ar() && x.nameAr ? x.nameAr : x.name; }
+  function pfield(p, k) { return ar() && p[k + 'Ar'] ? p[k + 'Ar'] : (p[k] || ''); }
+  function pmeta(p) { return [pfield(p, 'category'), pfield(p, 'village')].filter(Boolean).join(' · '); }
   function emName(k) { return ar() ? (EMIRATES_AR[k] || k) : (C.EMIRATES[k] || k); }
   function vdate(t) { return new Date(t).toLocaleString(ar() ? 'ar-AE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
   function vaed(n) { return ar() ? Math.round(n) + ' درهم' : aed(n); }
@@ -150,8 +180,9 @@
     if (b) b.onclick = function () { me.lang = ar() ? 'en' : 'ar'; saveMe(); render(); };
   }
   function prodHead(p) {
-    return '<div class="phead" style="--c:' + e(p.colour) + '"><div><div class="ar2" lang="' + (ar() ? 'en' : 'ar') + '">' + e(ar() ? p.name : p.nameAr) + '</div>' +
-      '<h1>' + e(pname(p)) + '</h1><div class="muted-l">' + e(ar() ? p.categoryAr + ' · ' + p.villageAr : p.category + ' · ' + p.village) + '</div></div></div>';
+    var other = ar() ? p.name : p.nameAr;
+    return '<div class="phead" style="--c:' + e(p.colour) + '"><div>' + (other && other !== pname(p) ? '<div class="ar2" lang="' + (ar() ? 'en' : 'ar') + '">' + e(other) + '</div>' : '') +
+      '<h1>' + e(pname(p)) + '</h1><div class="muted-l">' + e(pmeta(p)) + '</div></div></div>';
   }
   function runLine() { return T('nextRun') + ' ' + vdate(C.nextRun(Date.now(), S.runDay, S.cutoffHours)) + '. '; }
 
@@ -160,11 +191,11 @@
   routes.home = function () {
     return sampleNote() + '<div class="row between">' + langBtn() + '</div>' +
       '<section class="hero"><div class="hero-toons">' + TOON.basket() + TOON.date() + '</div><div class="ar">سلة ليوا</div><h1>Liwa Basket</h1><p>' + T('heroText') + '</p></section>' +
-      '<h2>' + T('producers') + '</h2><div class="plist">' + CAT.producers.map(function (p) {
-        return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(ar() ? p.categoryAr + ' · ' + p.villageAr : p.category + ' · ' + p.village) + '</span></a>';
-      }).join('') + '</div>' +
+      '<h2>' + T('producers') + '</h2>' + (CAT.producers.length ? '<div class="plist">' + CAT.producers.map(function (p) {
+        return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(pmeta(p)) + '</span></a>';
+      }).join('') + '</div>' : '<div class="card muted">' + T('noProducers') + '</div>') +
       '<p class="muted small">' + runLine() + T('payOnDelivery') + '</p>' +
-      '<p class="small team-link"><a href="#/hub">Hub team and judges: see how orders are handled →</a></p>';
+      '<p class="small team-link"><a href="#/setup">Hub team: set up your producers and WhatsApp number →</a></p>';
   };
   routes.home.bind = bindLang;
 
@@ -186,7 +217,7 @@
         '<label class="chk"><input type="checkbox" name="consent" required> ' + T('consent') + '</label>' +
         '<input type="hidden" name="src" value="' + e(q.src || 'link') + '">' +
         '<button class="wide">' + T('saveSend') + '</button></form>';
-    return flashHTML() + sampleNote() + '<div class="row between">' + langBtn() + '</div>' + prodHead(p) + '<p>' + e(ar() ? p.storyAr : p.story) + '</p>' + body +
+    return flashHTML() + sampleNote() + '<div class="row between">' + langBtn() + '</div>' + prodHead(p) + (p.story || p.storyAr ? '<p>' + e(pfield(p, 'story')) + '</p>' : '') + body +
       '<div class="card"><ul class="prods">' + items + '</ul><p class="muted small">' + runLine() + T('freeOver') + ' ' + vaed(S.freeDeliveryOver) + '.</p></div>';
   };
   routes.p.bind = function (code) {
@@ -210,7 +241,7 @@
   routes.me = function () {
     var list = me.saved.map(function (code) {
       var p = C.producer(CAT, code); if (!p) return '';
-      return '<a class="pcard" href="#/order/' + code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(ar() ? p.categoryAr : p.category) + '</span><span class="btn small">' + T('orderAgain') + '</span></a>';
+      return '<a class="pcard" href="#/order/' + code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(pfield(p, 'category')) + '</span><span class="btn small">' + T('orderAgain') + '</span></a>';
     }).join('');
     var sent = me.sent.slice().reverse().map(function (s) {
       var p = C.producer(CAT, s.producer);
@@ -245,6 +276,7 @@
   routes.order.bind = function (code) {
     bindLang();
     var f = document.getElementById('ord'), p = C.producer(CAT, code);
+    if (!f) return;
     function items() {
       var it = {}, o = form(f);
       Object.keys(o).forEach(function (k) { if (k.indexOf('q_') === 0 && +o[k] > 0) it[k.slice(2)] = +o[k]; });
@@ -292,7 +324,8 @@
   // ---------- hub: stall cards ----------
   routes.cards = function () {
     return '<div class="noprint"><h1>Stall cards</h1><p class="muted">Print one per stall, A5 or A6. Visitors scan to save the producer. Cards carry <code>?src=stall</code> so the results show where each customer came from. Put a small sticker version on every product too (<code>?src=pack</code>).</p>' +
-      '<div class="row" style="margin-bottom:12px"><button onclick="print()">Print all</button></div></div>' +
+      '<div class="row" style="margin-bottom:12px"><button onclick="print()">Print all</button></div>' + setupNote() +
+      (unpublished() ? '<div class="note">These QR codes open the published app, which does not have your latest Setup changes yet. Publish them first: <a href="#/setup">Setup</a> → Download catalog.js, then replace app/catalog.js in the repository.</div>' : '') + '</div>' +
       CAT.producers.map(function (p) { return stallCard(p, 'stall'); }).join('') +
       '<h2 class="noprint">Product stickers</h2><div class="stickers">' + CAT.producers.map(function (p) {
         return '<div class="sticker"><div class="qr">' + window.QR.svg(producerUrl(p.code, 'pack')) + '</div><div><b>' + e(p.name) + '</b><br><span class="ar" lang="ar">اطلبها مرة ثانية</span><br><span class="small">Order again · Liwa Basket</span></div></div>';
@@ -303,7 +336,7 @@
     return '<div class="scard" style="--c:' + e(p.colour) + '"><div class="ar big" lang="ar" dir="rtl">أعجبك؟ اطلبه مرة ثانية من بيتك</div>' +
       '<div class="en">Liked it? Order it again from home.</div>' +
       '<div class="qr">' + window.QR.svg(url) + '</div>' +
-      '<div class="pname">' + e(p.name) + '<br><span class="ar" lang="ar">' + e(p.nameAr) + '</span></div>' +
+      '<div class="pname">' + e(p.name) + (p.nameAr ? '<br><span class="ar" lang="ar">' + e(p.nameAr) + '</span>' : '') + '</div>' +
       '<div class="small" lang="ar" dir="rtl">امسح الرمز بكاميرا الجوال · توصيل أسبوعي لكل الإمارات · الدفع عند الاستلام</div>' +
       '<div class="small">Scan with your phone camera · Weekly delivery to all emirates · Pay on delivery</div>' +
       '<div class="url">' + e(url) + '</div></div>';
@@ -326,7 +359,7 @@
         '<button class="small ghost" data-cancel="' + e(o.ref) + '">cancel</button></td></tr>';
     }).join('');
     var ob = get('lb.outbox', []).length;
-    return demoNote() + emptyNote() + flashHTML() + '<h1>Hub inbox</h1>' +
+    return setupNote() + demoNote() + emptyNote() + flashHTML() + '<h1>Hub inbox</h1>' +
       '<p class="muted">Visitors\' WhatsApp messages end with a line starting <code>#LB1|</code>. Select the chat messages in WhatsApp (or export the chat), paste here and import. Pasting the same messages twice adds nothing.</p>' +
       '<form class="card" id="paste"><textarea name="text" rows="5" placeholder="Paste WhatsApp messages here"></textarea>' +
       '<div class="row" style="margin-top:8px"><button>Import messages</button>' +
@@ -345,21 +378,22 @@
   // The AI reads a free-text WhatsApp message against the catalogue and returns a draft.
   function orderSystem() {
     var cat = CAT.producers.map(function (p) {
-      return p.code + ' ' + p.name + ' / ' + p.nameAr + ' (' + p.category + ', ' + p.village + '):\n' + p.products.map(function (x) {
-        return '  ' + x.id + ' ' + x.name + ' / ' + x.nameAr + ', ' + x.unit + ', AED ' + x.price;
+      return p.code + ' ' + p.name + (p.nameAr ? ' / ' + p.nameAr : '') + ' (' + [p.category, p.village].filter(Boolean).join(', ') + '):\n' + p.products.map(function (x) {
+        return '  ' + x.id + ' ' + x.name + (x.nameAr ? ' / ' + x.nameAr : '') + (x.unit ? ', ' + x.unit : '') + ', AED ' + x.price;
       }).join('\n');
     }).join('\n');
     return 'You help the Liwa Basket hub in Liwa, Al Dhafra (UAE). Customers met local producers at the Liwa festival and now reorder by WhatsApp, ' +
       'often in Gulf Arabic, English or a mix, without the order code the app normally adds. Read one customer message and draft the order.\n\n' +
       'Catalogue (producer code, products with id, unit and price):\n' + cat + '\n\n' +
       'Emirate codes: ' + Object.keys(C.EMIRATES).map(function (k) { return k + ' = ' + C.EMIRATES[k] + ' / ' + C.EMIRATES_AR[k]; }).join('; ') + '.\n\n' +
-      'Rules: one producer per order; if several are asked for, pick the first and say so in missing. Match products by meaning (for example "تمر" = Khalas dates, "دبس" = date syrup). ' +
+      'Rules: one producer per order; if several are asked for, pick the first and say so in missing. Match products by meaning, in Arabic or English. ' +
       'qty is the number of catalogue units (2 kg of a 1 kg product = 2). Use "unknown" for producer or emirate if not given, empty strings for anything else not given, and never invent a name, phone or quantity. ' +
       'Phone: digits as written. understood: one English sentence summarising the request. missing: what the hub must still ask, or an empty string. ' +
       'reply: a short, warm WhatsApp reply in the customer\'s own language that repeats what we understood with prices, asks for anything missing, ' +
-      'and says delivery is on the next weekly Liwa Run (Thursday) with payment on delivery. Promise nothing else.';
+      'and says delivery is on the next weekly Liwa Run (' + DAYS[S.runDay] + ') with payment on delivery. Promise nothing else.';
   }
-  var ORDER_SCHEMA = {
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function orderSchema() { return {
     type: 'object', additionalProperties: false,
     required: ['producer', 'name', 'phone', 'emirate', 'area', 'items', 'language', 'understood', 'missing', 'reply'],
     properties: {
@@ -368,12 +402,12 @@
       emirate: { type: 'string', enum: Object.keys(C.EMIRATES).concat('unknown') },
       area: { type: 'string' },
       items: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['product', 'qty'], properties: {
-        product: { type: 'string', enum: [].concat.apply([], CAT.producers.map(function (p) { return p.products.map(function (x) { return x.id; }); })) },
+        product: { type: 'string', enum: [].concat.apply([], CAT.producers.map(function (p) { return p.products.map(function (x) { return x.id; }); })).filter(function (id, i, a) { return a.indexOf(id) === i; }) },
         qty: { type: 'integer' } } } },
       language: { type: 'string', enum: ['ar', 'en', 'mixed'] },
       understood: { type: 'string' }, missing: { type: 'string' }, reply: { type: 'string' }
     }
-  };
+  }; }
   function draftItems(code, qty) {
     var p = C.producer(CAT, code);
     if (!p) return '<p class="muted small">Pick the producer to see their products.</p>';
@@ -436,7 +470,7 @@
 
   routes.hub.bind = function () {
     bindAssist('orderAI', function (text) {
-      return window.AI.ask({ system: orderSystem(), schema: ORDER_SCHEMA, user: text }, aiSettings());
+      return window.AI.ask({ system: orderSystem(), schema: orderSchema(), user: text }, aiSettings());
     }, showDraft);
     function doImport(text) {
       var parsed = C.parseMessages(text);
@@ -480,7 +514,7 @@
     var past = hub.runs.slice().reverse().map(function (r) {
       return '<tr><td>' + date(r.at) + '</td><td class="num">' + r.refs.length + '</td><td class="num">' + r.stops + '</td><td class="num">' + aed(r.value) + '</td><td class="num">' + aed(r.pay) + '</td><td>' + e(r.crew || '') + '</td></tr>';
     }).join('');
-    return demoNote() + emptyNote() + flashHTML() + '<h1>Liwa Run · ' + date(runAt) + '</h1>' +
+    return setupNote() + demoNote() + emptyNote() + flashHTML() + '<h1>Liwa Run · ' + date(runAt) + '</h1>' +
       '<p class="muted">One weekly trip carries every confirmed order out of Liwa. Producers bring stock to the hub in the morning; young packers pack and label by order; runners drive the drops or hand over to a courier.</p>' +
       (waiting ? '<div class="note">' + waiting + ' new order(s) still waiting for producer confirmation in the <a href="#/hub">inbox</a>.</div>' : '') +
       '<div class="stats"><div class="stat"><b>' + ready.length + '</b><span>parcels</span></div><div class="stat"><b>' + stops + '</b><span>drops</span></div>' +
@@ -488,7 +522,9 @@
       '<div class="stat"><b>' + aed(pay) + '</b><span>youth pay (' + aed(S.payPerParcel) + '/parcel + ' + aed(S.payPerStop) + '/drop)</span></div>' +
       '<div class="stat"><b>' + aed(fees) + '</b><span>delivery fees collected</span></div></div>' +
       '<h2>1. Collect from producers</h2><div class="card">' + (pack.length ? '<table><tr><th>Producer</th><th>Bring to hub</th><th class="num">Orders</th><th class="num">Pay producer</th></tr>' + pack.map(function (p) {
-        return '<tr><td><b>' + e(p.name) + '</b><br><span class="muted small">' + e(p.village) + '</span></td><td>' + Object.keys(p.items).map(function (k) { return p.items[k] + ' × ' + e(k); }).join('<br>') + '</td><td class="num">' + p.orders + '</td><td class="num">' + aed(p.value) + '</td></tr>';
+        var pp = C.producer(CAT, p.producer), ph = pp && pp.whatsapp ? C.normPhone(pp.whatsapp) : '';
+        return '<tr><td><b>' + e(p.name) + '</b><br><span class="muted small">' + e(p.village) + '</span>' +
+          (ph ? '<br><a class="small" target="_blank" rel="noopener" href="' + e(C.waLink(ph, 'Salam, Liwa Basket here about the Liwa Run on ' + date(runAt) + '.')) + '">' + e(ph) + '</a>' : '') + '</td><td>' + Object.keys(p.items).map(function (k) { return p.items[k] + ' × ' + e(k); }).join('<br>') + '</td><td class="num">' + p.orders + '</td><td class="num">' + aed(p.value) + '</td></tr>';
       }).join('') + '</table>' : '<span class="muted">Nothing confirmed yet.</span>') + '</div>' +
       '<h2>2. Drops</h2>' + (drops.length ? drops.map(function (d) {
         return '<div class="card"><div class="row between"><b>' + e(d.label) + '</b><span>' + d.stops.length + ' drop(s) · collect ' + aed(d.cash) + '</span></div><table>' + d.stops.map(function (s) {
@@ -529,7 +565,7 @@
     }).join('');
     var src = {};
     hub.connections.forEach(function (c) { src[c.source] = (src[c.source] || 0) + 1; });
-    return demoNote() + emptyNote() + '<div class="row between"><h1>Pilot results</h1><a class="btn" href="#/report">Evidence report for judges →</a></div>' +
+    return setupNote() + demoNote() + emptyNote() + '<div class="row between"><h1>Pilot results</h1><a class="btn" href="#/report">Evidence report for judges →</a></div>' +
       '<p class="muted">A <b>repeat order</b> is an order from a visitor we met at a stall, placed from home at least a day after that visit. Sales exclude delivery fees. Every number comes from imported WhatsApp messages, so each one traces back to a real chat.</p>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + m.connected + '</b><span>visitors connected at stalls</span></div>' +
@@ -627,9 +663,228 @@
   };
 
   function emptyNote() {
-    if (hub.orders.length || hub.connections.length) return '';
-    return toonNote(TOON.basket(), '<b>Marhaba! I am Salla.</b> No data on this device yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see the hub with a realistic (invented) week of the pilot.');
+    if (hub.orders.length || hub.connections.length || !CAT.producers.length) return '';
+    return toonNote(TOON.basket(), '<b>Marhaba! I am Salla.</b> No orders on this device yet. Want to see how a busy week looks? <a href="#" id="loadDemo">Load demo orders</a> for your producers (invented customers, labelled as demo).');
   }
+
+  // ---------- hub: setup (edit the catalogue in the app) ----------
+  var PASTELS = ['#f6c9a0', '#fbe29a', '#ddcbef', '#f7c0b4', '#f4b6c6', '#bfe3cf', '#bcd9f0', '#f9d7a6'];
+  function num(v, d) { v = String(v == null ? '' : v).trim(); return v === '' || !isFinite(+v) ? d : +v; }
+  function nextCode() { for (var i = 1; ; i++) { var c = 'P' + (i < 10 ? '0' : '') + i; if (!C.producer(CAT, c)) return c; } }
+  // the catalogue travels in a link as base64url JSON, so a WhatsApp link can carry it to any phone
+  function packCat(c) { return btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unpackCat(k) { k = String(k || '').replace(/-/g, '+').replace(/_/g, '/'); while (k.length % 4) k += '='; return JSON.parse(decodeURIComponent(escape(atob(k)))); }
+  function setupLink(go) { return baseUrl() + '#/use?k=' + packCat(CAT) + (go ? '&go=' + go : ''); }
+  function catalogJs() {
+    return '/* Liwa Basket catalogue, written by Setup on ' + new Date().toISOString().slice(0, 10) + '.\n' +
+      '   Replace app/catalog.js with this file and redeploy so every phone and every stall QR code gets it. */\n' +
+      'window.LB_CATALOG = ' + JSON.stringify(CAT, null, 2) + ';\n';
+  }
+  function unpublished() { return !!ownCat && JSON.stringify(normCat(clone(PUBLISHED))) !== JSON.stringify(CAT); }
+  function phoneShown(p) { return p ? '+' + C.normPhone(p) : ''; }
+  // copy to the clipboard where the browser allows it, and always show the link so it can be copied by hand
+  function copyText(text, btn) {
+    var box = document.getElementById('linkbox');
+    box.hidden = false; box.value = text;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { btn.textContent = 'Copied'; }, function () {
+      box.select(); btn.textContent = 'Copy the link below';
+    });
+  }
+
+  routes.setup = function (code) {
+    if (code) return producerEditor(code);
+    var hubOk = C.normPhone(S.hubWhatsApp).length >= 11;
+    var plist = CAT.producers.map(function (p) {
+      return '<tr><td><span class="swatch" style="background:' + e(p.colour) + '"></span><b>' + e(p.name) + '</b>' + (p.nameAr ? ' <span lang="ar">' + e(p.nameAr) + '</span>' : '') +
+        '<br><span class="muted small">' + e(p.code) + ' · ' + p.products.length + ' product(s)' + (p.whatsapp ? ' · ' + e(phoneShown(p.whatsapp)) : '') + '</span></td>' +
+        '<td class="nowrap"><a class="btn small" href="#/setup/' + e(p.code) + '">Edit</a> <a class="btn small ghost" href="#/p/' + e(p.code) + '">View</a> ' +
+        '<button type="button" class="small ghost" data-link="' + e(p.code) + '">Copy link</button> <button type="button" class="small danger" data-rm="' + e(p.code) + '">Remove</button></td></tr>';
+    }).join('');
+    var fees = Object.keys(C.EMIRATES).concat('other').map(function (k) {
+      return '<label>' + e(C.EMIRATES[k] || 'Anywhere else') + '<input name="fee_' + k + '" type="number" min="0" step="any" value="' + e(S.deliveryFees[k]) + '"></label>';
+    }).join('');
+    return flashHTML() + '<h1>Setup</h1>' +
+      '<p class="muted">Everything visitors and the hub see comes from here: the WhatsApp number orders go to, your producers, their products and prices, delivery fees and youth pay. ' +
+      'Changes are saved on this device straight away. When you are done, share them with other phones (bottom of this page).</p>' +
+      '<form class="card" id="hubset"><h2 style="margin-top:0">Hub</h2>' +
+      (hubOk ? '' : '<div class="note slim">Set this first: every saved contact and every order is sent to this WhatsApp number.</div>') +
+      '<div class="grid"><label>Hub WhatsApp number (orders go here)<input name="hubWhatsApp" type="tel" dir="ltr" required placeholder="05x xxx xxxx" value="' + e(phoneShown(S.hubWhatsApp)) + '"></label>' +
+      '<label>Liwa Run leaves every<select name="runDay">' + DAYS.map(function (d, i) { return '<option value="' + i + '"' + (i === +S.runDay ? ' selected' : '') + '>' + d + ' 15:00</option>'; }).join('') + '</select></label>' +
+      '<label>Orders close (hours before the run)<input name="cutoffHours" type="number" min="0" value="' + e(S.cutoffHours) + '"></label>' +
+      '<label>Free delivery over (AED)<input name="freeDeliveryOver" type="number" min="0" step="any" value="' + e(S.freeDeliveryOver) + '"></label>' +
+      '<label>Youth pay per parcel packed (AED)<input name="payPerParcel" type="number" min="0" step="any" value="' + e(S.payPerParcel) + '"></label>' +
+      '<label>Youth pay per drop delivered (AED)<input name="payPerStop" type="number" min="0" step="any" value="' + e(S.payPerStop) + '"></label></div>' +
+      '<h3>Delivery fee by emirate (AED)</h3><div class="grid">' + fees + '</div>' +
+      '<button>Save hub settings</button></form>' +
+      '<div class="card"><div class="row between"><h2 style="margin:0">Producers (' + CAT.producers.length + ')</h2><a class="btn" href="#/setup/new">+ Add a producer</a></div>' +
+      (plist ? '<div class="scroll"><table>' + plist + '</table></div>' : '<p class="muted">No producers yet. Add the first one.</p>') + '</div>' +
+      '<div class="card" id="share"><h2 style="margin-top:0">Share this setup</h2>' +
+      (unpublished() ? '<div class="note slim">This device has changes that are not in the published app yet.</div>' : '') +
+      '<h3>Team phones and customers</h3><p class="muted small">Send this link on WhatsApp. Whoever opens it gets your producers, prices and hub number on their phone. ' +
+      'Each producer also has its own <b>Copy link</b> above, which opens straight on that producer.</p>' +
+      '<div class="row"><button type="button" id="copyLink">Copy setup link</button></div><textarea id="linkbox" rows="3" readonly hidden></textarea>' +
+      '<h3>Everyone, including the stall QR codes</h3><p class="muted small">QR codes on stall cards and stickers are kept short, so they open the published app. ' +
+      'To put your setup there, download <code>catalog.js</code> and replace <code>app/catalog.js</code> in the GitHub repository with it. GitHub Pages publishes it within a few minutes.</p>' +
+      '<div class="row"><button type="button" id="dlCat">Download catalog.js</button><button type="button" class="ghost" id="upBtn">Load a catalog.js from Setup</button>' +
+      (ownCat ? '<button type="button" class="ghost" id="resetCat">Go back to the published catalogue</button>' : '') +
+      '<input type="file" id="upCat" accept=".js,.json" hidden></div></div>';
+  };
+
+  function productRow(x) {
+    x = x || {};
+    return '<tr class="prow" data-id="' + e(x.id || '') + '">' +
+      '<td><input data-f="name" aria-label="Product name" placeholder="e.g. Sidr honey" value="' + e(x.name) + '">' +
+      '<input data-f="nameAr" aria-label="Product name in Arabic" dir="rtl" lang="ar" placeholder="بالعربي (اختياري)" value="' + e(x.nameAr) + '"></td>' +
+      '<td data-label="Unit"><input data-f="unit" aria-label="Unit" placeholder="500 g" value="' + e(x.unit) + '"></td>' +
+      '<td data-label="Price (AED)"><input data-f="price" aria-label="Price in AED" type="number" min="0" step="any" inputmode="decimal" value="' + e(x.price) + '"></td>' +
+      '<td data-label="Keeps (days)"><input data-f="shelfDays" aria-label="Keeps for days" type="number" min="0" placeholder="—" value="' + e(x.shelfDays) + '"></td>' +
+      '<td><label class="chk"><input type="checkbox" data-f="stallOnly"' + (x.shippable === false ? ' checked' : '') + '> stall only</label></td>' +
+      '<td><button type="button" class="small ghost" data-rmrow aria-label="Remove product">×</button></td></tr>';
+  }
+  function producerEditor(code) {
+    var isNew = code === 'new';
+    var p = isNew ? { colour: PASTELS[CAT.producers.length % PASTELS.length], products: [] } : C.producer(CAT, code);
+    if (!p) return '<p>No producer ' + e(code) + '. <a href="#/setup">Back to Setup</a></p>';
+    function fld(k, label, o) {
+      o = o || {};
+      return '<label>' + label + '<input name="' + k + '"' + (o.ar ? ' dir="rtl" lang="ar"' : '') + (o.req ? ' required' : '') +
+        (o.ph ? ' placeholder="' + e(o.ph) + '"' : '') + ' value="' + e(p[k]) + '"></label>';
+    }
+    return '<p class="noprint"><a href="#/setup">← Setup</a></p><h1>' + (isNew ? 'New producer' : 'Edit ' + e(p.name)) + '</h1>' +
+      '<form id="pedit"><div class="card"><div class="grid">' +
+      fld('name', 'Name', { req: true, ph: 'e.g. Umm Saeed Honey' }) + fld('nameAr', 'Name in Arabic (optional)', { ar: true }) +
+      fld('category', 'What they sell', { ph: 'e.g. Honey' }) + fld('categoryAr', 'What they sell, in Arabic (optional)', { ar: true }) +
+      fld('village', 'Village', { ph: 'e.g. Liwa' }) + fld('villageAr', 'Village in Arabic (optional)', { ar: true }) +
+      '<label>Producer\'s own WhatsApp (optional, for the hub to confirm orders)<input name="whatsapp" type="tel" dir="ltr" placeholder="05x xxx xxxx" value="' + e(phoneShown(p.whatsapp)) + '"></label>' +
+      '<label>Card colour<input name="colour" type="color" value="' + e(/^#[0-9a-f]{6}$/i.test(p.colour || '') ? p.colour : '#f6c9a0') + '"></label></div>' +
+      '<label>Their story (shown on the producer page)<textarea name="story" rows="2">' + e(p.story) + '</textarea></label>' +
+      '<label>Story in Arabic (optional)<textarea name="storyAr" rows="2" dir="rtl" lang="ar">' + e(p.storyAr) + '</textarea></label></div>' +
+      '<div class="card"><h2 style="margin-top:0">Products</h2><p class="muted small">Price is in AED. <b>Keeps (days)</b> is how long the product stays good: leave it empty if it does not go off. ' +
+      'Products that would spoil before the next Liwa Run are hidden from home orders automatically. Tick <b>stall only</b> for things that cannot travel at all.</p>' +
+      '<div class="scroll"><table class="ptable"><thead><tr><th>Product</th><th>Unit</th><th class="num">Price</th><th class="num">Keeps (days)</th><th></th><th></th></tr></thead><tbody id="prows">' +
+      (p.products.length ? p.products.map(productRow).join('') : productRow()) + '</tbody></table></div>' +
+      '<button type="button" class="ghost small" id="addrow">+ Add a product</button></div>' +
+      '<p class="bad" id="perr" role="alert"></p>' +
+      '<div class="row"><button>' + (isNew ? 'Add producer' : 'Save changes') + '</button><a class="btn ghost" href="#/setup">Cancel</a></div></form>';
+  }
+  function bindProducerEditor(code) {
+    var f = document.getElementById('pedit');
+    if (!f) return;
+    var body = document.getElementById('prows'), err = document.getElementById('perr');
+    function bindRows() { body.querySelectorAll('[data-rmrow]').forEach(function (b) { b.onclick = function () { b.closest('tr').remove(); }; }); }
+    bindRows();
+    document.getElementById('addrow').onclick = function () {
+      body.insertAdjacentHTML('beforeend', productRow()); bindRows();
+      body.lastElementChild.querySelector('[data-f=name]').focus();
+    };
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(f), isNew = code === 'new';
+      var p = { code: isNew ? nextCode() : code };
+      ['name', 'nameAr', 'category', 'categoryAr', 'village', 'villageAr', 'story', 'storyAr'].forEach(function (k) { var v = String(o[k] || '').trim(); if (v) p[k] = v; });
+      var ph = C.normPhone(o.whatsapp);
+      if (ph) p.whatsapp = ph;
+      p.colour = o.colour || PASTELS[0];
+      // product ids go into order messages, so they stay short and unique across the catalogue
+      var taken = {};
+      CAT.producers.forEach(function (q) { q.products.forEach(function (x) { taken[x.id] = 1; }); });
+      var noPrice = [], products = [];
+      body.querySelectorAll('tr.prow').forEach(function (tr) {
+        function v(k) { var el = tr.querySelector('[data-f=' + k + ']'); return el.type === 'checkbox' ? el.checked : el.value.trim(); }
+        var name = v('name');
+        if (!name) return;
+        if (v('price') === '' || !isFinite(+v('price')) || +v('price') < 0) { noPrice.push(name); return; }
+        var id = tr.getAttribute('data-id');
+        if (!id) { var n = 1; while (taken['i' + n]) n++; id = 'i' + n; }
+        taken[id] = 1;
+        var x = { id: id, name: name };
+        if (v('nameAr')) x.nameAr = v('nameAr');
+        x.unit = v('unit');
+        x.price = +v('price');
+        if (v('shelfDays') !== '') x.shelfDays = Math.max(0, Math.floor(+v('shelfDays')));
+        if (v('stallOnly')) x.shippable = false;
+        products.push(x);
+      });
+      if (!p.name) { err.textContent = 'Give the producer a name.'; return; }
+      if (noPrice.length) { err.textContent = 'Add a price for: ' + noPrice.join(', ') + '.'; return; }
+      p.products = products;
+      if (isNew) CAT.producers.push(p);
+      else CAT.producers[CAT.producers.findIndex(function (q) { return q.code === code; })] = p;
+      saveCat();
+      flash((isNew ? 'Added ' : 'Saved ') + p.name + ' with ' + products.length + ' product(s).');
+      location.hash = '#/setup';
+    };
+  }
+  routes.setup.bind = function (code) {
+    if (code) return bindProducerEditor(code);
+    var f = document.getElementById('hubset');
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(f), ph = C.normPhone(o.hubWhatsApp);
+      if (ph.length < 11) { flash('That WhatsApp number looks too short. Write the full number, like 050 123 4567 or +971 50 123 4567.', true); return render(); }
+      S.hubWhatsApp = ph;
+      S.runDay = num(o.runDay, 4);
+      S.cutoffHours = num(o.cutoffHours, S.cutoffHours);
+      S.freeDeliveryOver = num(o.freeDeliveryOver, S.freeDeliveryOver);
+      S.payPerParcel = num(o.payPerParcel, S.payPerParcel);
+      S.payPerStop = num(o.payPerStop, S.payPerStop);
+      Object.keys(S.deliveryFees).forEach(function (k) { S.deliveryFees[k] = num(o['fee_' + k], S.deliveryFees[k]); });
+      saveCat(); flash('Hub settings saved. Contacts and orders now go to +' + ph + ' on WhatsApp.'); render();
+    };
+    view.querySelectorAll('[data-rm]').forEach(function (b) {
+      b.onclick = function () {
+        var p = C.producer(CAT, b.getAttribute('data-rm'));
+        if (!confirm('Remove ' + p.name + ' and their products? Orders already in the hub are kept.')) return;
+        CAT.producers = CAT.producers.filter(function (q) { return q !== p; });
+        saveCat(); flash('Removed ' + p.name + '.'); render();
+      };
+    });
+    view.querySelectorAll('[data-link]').forEach(function (b) { b.onclick = function () { copyText(setupLink(b.getAttribute('data-link')), b); }; });
+    document.getElementById('copyLink').onclick = function () { copyText(setupLink(), this); };
+    document.getElementById('dlCat').onclick = function () { download('catalog.js', catalogJs(), 'text/javascript'); };
+    var up = document.getElementById('upCat');
+    document.getElementById('upBtn').onclick = function () { up.click(); };
+    up.onchange = function () {
+      var file = up.files[0]; if (!file) return;
+      file.text().then(function (t) {
+        var d = normCat(JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)));
+        if (!confirm('Replace the setup on this device with ' + file.name + ' (' + d.producers.length + ' producers)?')) return;
+        useCat(d); saveCat(); flash('Loaded ' + file.name + '.'); render();
+      }).catch(function () { flash('Could not read ' + file.name + '. Use a catalog.js downloaded from Setup.', true); render(); });
+    };
+    var reset = document.getElementById('resetCat');
+    if (reset) reset.onclick = function () {
+      if (!confirm('Forget the setup on this device and use the published catalogue?')) return;
+      localStorage.removeItem('lb.catalog'); ownCat = null; useCat(clone(PUBLISHED));
+      flash('This device now uses the published catalogue.'); render();
+    };
+  };
+
+  // A setup link (#/use?k=…) carries a whole catalogue to another phone.
+  routes.use = function (arg, q) {
+    var d;
+    try { d = normCat(unpackCat(q.k)); } catch (err) { return '<div class="card">This link is damaged. Ask the Liwa Basket team to send it again. <span lang="ar" dir="rtl">الرابط فيه خلل، اطلبه مرة ثانية.</span></div>'; }
+    var dest = q.go && C.producer(d, q.go) ? '#/p/' + q.go : '#/home';
+    var same = JSON.stringify(d) === JSON.stringify(CAT);
+    if (same || !ownCat || !CAT.producers.length) {
+      if (!same) { useCat(d); saveCat(); }
+      setTimeout(function () { location.replace(dest); }, 0);
+      return '';
+    }
+    return '<div class="card"><h1 style="margin-top:0">Update the producers on this phone?</h1>' +
+      '<p>This link has ' + d.producers.length + ' producer(s), with orders going to ' + e(phoneShown(d.settings.hubWhatsApp)) + ' on WhatsApp. It replaces the ' + CAT.producers.length + ' producer(s) on this phone.</p>' +
+      '<p lang="ar" dir="rtl">هذا الرابط فيه ' + d.producers.length + ' منتج. يستبدل المنتجين الموجودين على هذا الجوال.</p>' +
+      '<div class="row"><button id="useYes">Use the new list · استخدمها</button><a class="btn ghost" href="#/home">Keep mine · خلّ القديمة</a></div></div>';
+  };
+  routes.use.bind = function (arg, q) {
+    var yes = document.getElementById('useYes');
+    if (!yes) return;
+    yes.onclick = function () {
+      var d = normCat(unpackCat(q.k));
+      useCat(d); saveCat();
+      location.hash = q.go && C.producer(d, q.go) ? '#/p/' + q.go : '#/home';
+    };
+  };
 
   // ---------- data ----------
   routes.data = function () {
@@ -638,7 +893,7 @@
       '<div class="card"><h2 style="margin-top:0">Restore</h2><input type="file" id="imp" accept="application/json"></div>' +
       aiSettingsHTML() +
       '<div class="card"><h2 style="margin-top:0">Demo and reset</h2><div class="row"><button class="ghost" id="demo">Load demo hub data</button><button class="danger" id="wipe">Delete hub data on this device</button><button class="danger" id="wipeMe">Forget my visitor details</button></div></div>' +
-      '<div class="card"><h2 style="margin-top:0">Catalogue</h2><p class="muted">Producers, prices, fees and the hub WhatsApp number live in <code>app/catalog.js</code>. Edit it and redeploy so every phone gets the update.</p></div>';
+      '<div class="card"><h2 style="margin-top:0">Producers, prices and WhatsApp number</h2><p class="muted">Edit them in <a href="#/setup">Setup</a>.</p></div>';
   };
   function aiSettingsHTML() {
     var a = aiSettings();
@@ -674,6 +929,7 @@
         .catch(function (err) { flash('Could not read file: ' + err.message, true); render(); });
     };
     document.getElementById('demo').onclick = function () {
+      if (!CAT.producers.length) { flash('Add at least one producer with a product in Setup first: the demo orders are made up for your producers.', true); return render(); }
       if (hub.orders.length && !confirm('Replace hub data on this device with demo data?')) return;
       var keep = hub.tests; hub = demoHub(); hub.tests = keep; saveHub(); location.hash = '#/results';
     };
@@ -696,8 +952,10 @@
     // festival evenings, weighted to the weekend
     var evenings = [11, 11, 12, 12, 12, 13, 13, 14, 15, 16, 17, 18, 18];
     var recs = [], END = Date.UTC(2026, 11, 19, 16); // demo "now": 19 Dec, 20:00 UAE
+    var cat = { settings: S, producers: CAT.producers.filter(function (p) { return p.products.some(function (x) { return C.canShip(x, 3); }); }) };
+    if (!cat.producers.length) return h;
     for (var i = 0; i < 120; i++) {
-      var p = CAT.producers[Math.floor(r() * CAT.producers.length)];
+      var p = cat.producers[Math.floor(r() * cat.producers.length)];
       var dayN = evenings[Math.floor(r() * evenings.length)];
       var at = Date.UTC(2026, 11, dayN, 13) + r() * 5 * 3600 * 1000; // 17:00-22:00 UAE
       recs.push({ kind: 'connect', producer: p.code, name: names[i % names.length], phone: '9715' + String(10000000 + Math.floor(r() * 89999999)), emirate: ems[Math.floor(r() * ems.length)], source: r() < 0.75 ? 'stall' : (r() < 0.6 ? 'pack' : 'stall-helper'), at: at });
@@ -737,7 +995,7 @@
     if (r.bind) r.bind(arg, q);
     var ld = document.getElementById('loadDemo');
     if (ld) ld.onclick = function (ev) { ev.preventDefault(); var keep = hub.tests; hub = demoHub(); hub.tests = keep; saveHub(); render(); };
-    var team = ['hub', 'run', 'cards', 'results', 'tests', 'report', 'data'].indexOf(name) >= 0;
+    var team = ['hub', 'run', 'cards', 'results', 'tests', 'report', 'data', 'setup'].indexOf(name) >= 0;
     document.body.classList.toggle('team', team);
     var rtl = !team && me.lang === 'ar';
     view.setAttribute('dir', rtl ? 'rtl' : 'ltr');

@@ -372,3 +372,24 @@ form.filled { animation: glow 1.2s ease-out; }
 .draft input.qty { width: 74px; text-align: center; }
 .bad { color: var(--accent-d); font-weight: 800; }
 .ai-out .msg[lang=ar] { border-radius: 16px 16px 4px 16px; }
+
+/* Setup: catalogue editor */
+.swatch { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); vertical-align: -2px; margin-right: 8px; }
+.ptable td { padding: 6px 4px; vertical-align: middle; }
+.ptable input { margin: 2px 0; padding: 7px 9px; font-size: 15px; }
+.ptable td:first-child { min-width: 180px; }
+.ptable input[type=number] { width: 86px; text-align: right; }
+.ptable label.chk { margin: 0; font-size: 13px; white-space: nowrap; }
+input[type=color] { padding: 2px; height: 44px; cursor: pointer; }
+#linkbox { margin-top: 10px; font-size: 12px; }
+@media (max-width: 640px) {
+  .ptable thead { display: none; }
+  .ptable, .ptable tbody { display: block; }
+  .ptable tr.prow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; padding: 10px 0; border-bottom: 2px dashed var(--line); align-items: end; }
+  .ptable tr.prow td { display: block; border: 0; padding: 0; min-width: 0; }
+  .ptable tr.prow td:first-child { grid-column: 1 / -1; }
+  .ptable td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .ptable input, .ptable input[type=number] { width: 100%; }
+  .ptable tr.prow td:nth-child(5) { grid-column: 1 / 3; }
+  .ptable tr.prow td:last-child { text-align: right; }
+}

@@ -3,9 +3,9 @@ const assert = require('node:assert');
 const C = require('../app/core.js');
 const QR = require('../app/qr.js');
 
-// load the browser catalogue file
+// an example catalogue (the shipped app has no producers until the hub adds them in Setup)
 global.window = {};
-require('../app/catalog.js');
+require('./fixtures/catalog.js');
 const CAT = global.window.LB_CATALOG;
 
 function emptyHub() { return { customers: [], connections: [], orders: [], runs: [] }; }

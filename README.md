@@ -22,10 +22,10 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 
 ## Two-minute tour for judges
 
-1. Open the [live app](https://hexa3.github.io/liwa-basket/app/) and press **Results**, then **Load demo data** to fill the hub with an example week.
-2. **Results** shows the funnel from stall visit to reorder, day by day. **Report** puts the results on one page.
-3. As a visitor: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp with the order ready to send.
-4. As the hub: **Inbox** imports the order you just sent (the "sent from this device" button), **Liwa Run** gives the packing list, the drops by emirate and the youth pay.
+1. Open the [live app](https://hexa3.github.io/liwa-basket/app/) and press **Setup**. Set the hub WhatsApp number orders go to, then **Add a producer** with a few products and prices. Nothing is built in: every producer, product, price, fee and number is the hub's own.
+2. As a visitor: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp with the order ready to send to the hub number from Setup.
+3. As the hub: **Inbox** imports the order you just sent (the "sent from this device" button), **Liwa Run** gives the packing list, the drops by emirate and the youth pay.
+4. **Results** shows the funnel from stall visit to reorder, day by day; **Load demo orders** fills it with an invented week for your producers. **Report** puts the results on one page.
 5. **Stall cards** are the printable QR cards that start it all.
 
 ## Who in Al Dhafra gains, and what they gain
@@ -96,9 +96,19 @@ npm install
 npm test
 ```
 
-## Adding real producers
+## Setting it up for your producers
 
-Edit `app/catalog.js`: set `hubWhatsApp` to the hub's number, replace the sample producers with the real ones (names in English and Arabic, products, prices, shelf life) and set `sample: false`. Push, then open **Stall cards** and print. The QR codes point at wherever the app is hosted.
+Everything is set in the app, under **Team → Setup**:
+
+- **Hub:** the WhatsApp number every contact and order is sent to, the Liwa Run day, the order cutoff, delivery fees per emirate, the free-delivery threshold and the youth pay rates.
+- **Producers:** add, edit or remove them. Name, category, village and story in English, with optional Arabic. Their own WhatsApp number (shown to the hub on the Liwa Run), a card colour, and their products: name, unit, price, how many days it keeps, and whether it is stall only.
+
+Changes save on that phone straight away. To get them onto other phones:
+
+- **Copy setup link** (or a producer's **Copy link**) and send it on WhatsApp. Opening it loads the whole setup on that phone.
+- **Download catalog.js** and replace `app/catalog.js` in this repository with it. Every phone that opens the app, and every stall card QR code, then gets your setup. Then open **Stall cards** and print.
+
+The `app/catalog.js` in this repository has the hub number and default fees, and no producers.
 
 ## Files
 
@@ -107,13 +117,14 @@ app/index.html       shell and navigation
 app/app.js           screens: visitor (Arabic/English), inbox, run, cards, results, user tests, report, data
 app/core.js          pure logic: pricing, shelf life, run dates, WhatsApp messages, import, run lists, metrics
 app/qr.js            QR encoder written for this project (byte mode, level M, versions 1–10)
-app/catalog.js       producers, products, delivery fees, youth pay rates
+app/catalog.js       the published catalogue (hub number, fees, producers); written by Setup → Download catalog.js
 app/ai.js            optional AI assistant (Claude), schema-constrained answers
 app/toons.js         cartoon cut-outs, inline SVG
 proxy/               optional Cloudflare Worker that keeps the AI key off phones
 test/core.test.js    unit tests for core.js and qr.js
 test/ai.test.js      tests for the AI request and error handling
-test/ui.test.js      end-to-end tests of the real page, including scanning every stall card QR code (AI replies mocked)
+test/ui.test.js      end-to-end tests of the real page, including Setup and scanning every stall card QR code (AI replies mocked)
+test/fixtures/       an example catalogue the tests order from
 docs/                how we measure it, what already exists, AI tools used, pitch deck
 ```
 
@@ -125,3 +136,4 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - End-to-end tests of the real page.
 - Pastel paper cut-out design with Salla the basket, and an optional AI assistant that turns free-text WhatsApp orders into draft orders and replies.
 - Phone numbers typed in Arabic digits (٠٥٠…) are understood.
+- No built-in sample producers: the hub sets its own producers, products, prices and WhatsApp number in **Setup**, and shares them by link or as a new `catalog.js`.

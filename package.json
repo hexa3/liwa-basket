@@ -4,7 +4,7 @@
   "private": true,
   "description": "Lets festival visitors reorder from Liwa producers after the festival ends",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "start": "cd app && python3 -m http.server 8000"
   },
   "devDependencies": {
