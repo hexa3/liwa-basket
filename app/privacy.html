@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Athar and Liwa Basket</title>
+<link rel="icon" href="icon.svg">
+<style>
+  body { margin: 0; background: #fff8ee; color: #3a2e2a; font: 17px/1.6 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 30px 0 6px; }
+  .muted { color: #8a7768; }
+  .ar { direction: rtl; font-family: 'Noto Kufi Arabic', 'Geeza Pro', 'Segoe UI', sans-serif; }
+  section.card { background: #fffdf9; border-radius: 20px; padding: 6px 22px 16px; margin-top: 18px; box-shadow: 0 12px 22px -14px rgba(92, 58, 34, .45); }
+  a { color: #a94a62; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy</h1>
+<p class="muted">Athar (<a href="https://hexa3.github.io/athar-tal-moreeb/app/">hexa3.github.io/athar-tal-moreeb</a>) and Liwa Basket (<a href="https://hexa3.github.io/liwa-basket/app/">hexa3.github.io/liwa-basket</a>), built for the Tatweer Hackathon in Al Dhafra. Last updated 17 December 2026.</p>
+
+<section class="card">
+<h2>The short version</h2>
+<ul>
+  <li>Both apps are web pages with no server and no database of our own. What you enter is saved in your browser, on your device.</li>
+  <li>We do not sell data, show ads, or use analytics or tracking.</li>
+  <li>Nothing you enter leaves your device unless you send it yourself (for example, by pressing send in WhatsApp or exporting a file).</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Signing in with Google</h2>
+<p>If you choose <b>Sign in with Google</b>, Google tells the app your name, email address, profile picture and Google account ID. The app uses them to show who is signed in, to fill in your name on forms, and (in Liwa Basket) to give a producer's shop the same code on every phone. They are kept in your browser on this device and are not sent to us or anyone else. <b>Sign out</b> removes them. Google's own handling of your sign-in is covered by <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>.</p>
+<p><b>Try the demo</b> needs no sign-in. Its sample data is kept apart from real records.</p>
+</section>
+
+<section class="card">
+<h2>Athar</h2>
+<ul>
+  <li>Volunteers enter camp names, an optional mobile number for a return reminder, bag returns, litter counts and plastic sightings, with locations. These stay on the volunteer's device until the volunteer exports them for the festival team's coordinator.</li>
+  <li><b>Live wind:</b> pressing Get live wind sends the festival centre's coordinates to <a href="https://open-meteo.com/">Open-Meteo</a> to fetch the current wind. No personal data is sent.</li>
+  <li><b>AI assistant (optional, off unless the team turns it on):</b> when you press its button, the text you typed or pasted is sent to Anthropic's Claude to draft a form or a crew briefing. A person checks every answer.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Liwa Basket</h2>
+<ul>
+  <li><b>Customers:</b> when you save a producer or place an order, the app writes a WhatsApp message with your name, WhatsApp number, emirate, area and order. It is only sent when you press send in WhatsApp, to the Liwa Basket team's number, +971 56 123 0200. The team uses it to deliver your orders and, if you ticked the box, to tell you about new season products.</li>
+  <li><b>Producers:</b> your shop name, products, prices and optional WhatsApp number stay on your device until you send them to the team. Once the team adds your shop, its name, products and prices are public on your producer page. Your WhatsApp number is not shown to customers.</li>
+  <li><b>The team</b> keeps imported contacts and orders on its own device, and exports them only to run deliveries and count results.</li>
+  <li><b>AI assistant (optional):</b> as in Athar, a pasted customer message is sent to Anthropic's Claude only when the team presses its button.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Removing your data</h2>
+<ul>
+  <li>On your device: <b>Sign out</b>, use <b>Data → Delete</b>, or clear this site's data in your browser settings.</li>
+  <li>Liwa Basket customers: send "delete my details" on WhatsApp to +971 56 123 0200, and the team removes your contact details and orders.</li>
+  <li>Questions or requests about either app: open an issue on <a href="https://github.com/hexa3/athar-tal-moreeb/issues">github.com/hexa3/athar-tal-moreeb</a> or <a href="https://github.com/hexa3/liwa-basket/issues">github.com/hexa3/liwa-basket</a>.</li>
+</ul>
+</section>
+
+<section class="card ar" lang="ar">
+<h2>الخصوصية باختصار</h2>
+<p>التطبيقان صفحات ويب بدون خادم أو قاعدة بيانات خاصة بنا. ما تدخله يُحفظ في متصفحك على جهازك، ولا يخرج منه إلا إذا أرسلته بنفسك، مثل الضغط على إرسال في واتساب. عند تسجيل الدخول بحساب Google يحصل التطبيق على اسمك وبريدك وصورتك ليعرض من سجّل الدخول، وتبقى على جهازك وتُحذف عند تسجيل الخروج. لا نبيع البيانات ولا نعرض إعلانات ولا نستخدم أي تتبّع. لحذف بياناتك من سلة ليوا أرسل «احذف بياناتي» على واتساب إلى ‎+971 56 123 0200.</p>
+</section>
+</main>
+</body>
+</html>

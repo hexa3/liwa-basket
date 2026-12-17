@@ -450,3 +450,43 @@ nav a.tour-tab.on { box-shadow: 0 0 0 3px #fff, 0 4px 0 var(--accent-d); }
 @media print { .stamp { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 body.touring { padding-bottom: 60vh; }
 .tour-card.up { top: 12px; bottom: auto; }
+
+/* ================= sign-in gate, account chip, demo bar ================= */
+body.gated { overflow: hidden; }
+.gate { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: linear-gradient(180deg, var(--sky) 0, var(--paper) 55%); display: flex; align-items: flex-start; justify-content: center; padding: 28px 16px 40px; }
+.gate-card { width: 100%; max-width: 440px; background: var(--card); border-radius: 28px; box-shadow: var(--lift), 0 0 0 3px rgba(255,255,255,.6); padding: 18px 24px 26px; text-align: center; margin: auto 0; }
+.gate-card[dir=rtl] { font-family: var(--arabic); }
+.gate-top { display: flex; justify-content: flex-end; }
+.gate-hero { display: flex; justify-content: center; }
+.gate-hero svg { width: 112px; height: 112px; }
+.gate h1 { font-family: var(--display); font-size: 34px; margin: 2px 0 4px; }
+.gate h2 { font-family: var(--display); font-size: 20px; margin: 18px 0 10px; }
+.gate-sub { color: var(--muted); margin: 0 auto 14px; max-width: 340px; line-height: 1.45; }
+.gate-roles { display: grid; gap: 12px; }
+.role-btn { display: block; width: 100%; text-align: start; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 14px 18px 12px; box-shadow: 0 4px 0 var(--sand-d); }
+.role-btn b { display: block; font-family: var(--display); font-size: 20px; }
+.role-btn span { display: block; color: var(--muted); font-size: 15px; font-weight: 600; }
+.role-btn:hover { border-color: var(--accent); }
+.linkish { background: none; border: 0; box-shadow: none; color: var(--accent-d); font-weight: 700; padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; }
+.linkish:hover, .linkish:active { transform: none; box-shadow: none; }
+.gate .linkish { margin-top: 14px; }
+.gbtn { min-height: 44px; display: flex; justify-content: center; }
+.gate-msg { color: var(--accent-d); font-weight: 700; font-size: 14px; min-height: 1em; margin: 8px 0 0; }
+.gate-msg:empty { display: none; }
+.gate-or { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 16px 0 14px; font-weight: 700; }
+.gate-or::before, .gate-or::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+.gate button.wide { width: 100%; }
+#acct { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#acct:empty { display: none; }
+#acct .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 3px 12px 3px 4px; font-weight: 800; font-size: 14px; box-shadow: 0 3px 0 var(--sand-d); }
+#acct .chip img, #acct .chip i { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--butter); font-style: normal; }
+#acct .chip.demo { padding-left: 12px; background: var(--butter); }
+.demo-bar { position: sticky; top: 0; z-index: 40; background: var(--butter); border-bottom: 2px solid var(--butter-d); padding: 7px 14px; text-align: center; font-weight: 700; font-size: 14px; }
+.demo-bar .linkish { padding: 0 4px; font-size: 14px; }
+@media print { .gate, .demo-bar, #acct { display: none !important; } }
+
+/* each role sees its own tabs */
+body[data-role=customer] nav a:not([data-role~=customer]),
+body[data-role=producer] nav a:not([data-role~=producer]),
+body[data-role=team] nav a:not([data-role~=team]) { display: none; }
+header.top #acct { margin: 6px 0 0; }

@@ -1,12 +1,10 @@
 /* The published catalogue: what a phone loads the first time it opens Liwa Basket.
-   No real producers have signed up yet, so it holds EXAMPLE producers (marked example: true
-   and labelled "Example:" everywhere) to show how the app works. sample: true shows the
-   example banner; it turns off as soon as the hub adds or loads a real producer in Setup.
+   Producers marked example: true are the demo's sample producers: they appear only in demo
+   mode ("Try the demo"), never to someone who signed in. Real producers have no example flag.
    The hub edits everything in the app (Team → Setup). Setup → "Download catalog.js" writes a new
    version of this file: replace this file with it and redeploy so every phone and stall QR code gets it.
    Prices are in AED. shelfDays: how long a product keeps; shippable:false means stall-only. */
 window.LB_CATALOG = {
-  "sample": true,
   "settings": {
     "hubWhatsApp": "971561230200",
     "runDay": 4,
@@ -30,8 +28,8 @@ window.LB_CATALOG = {
   "producers": [
     {
       "code": "P01",
-      "name": "Example: Liwa Date Farm",
-      "nameAr": "مثال: مزرعة تمور ليوا",
+      "name": "Liwa Date Farm",
+      "nameAr": "مزرعة تمور ليوا",
       "village": "Liwa",
       "category": "Dates",
       "categoryAr": "تمور",
@@ -77,8 +75,8 @@ window.LB_CATALOG = {
     },
     {
       "code": "P02",
-      "name": "Example: Mezaira'a Honey",
-      "nameAr": "مثال: عسل المزيرعة",
+      "name": "Mezaira'a Honey",
+      "nameAr": "عسل المزيرعة",
       "village": "Mezaira'a",
       "category": "Honey",
       "categoryAr": "عسل",
@@ -116,8 +114,8 @@ window.LB_CATALOG = {
     },
     {
       "code": "P03",
-      "name": "Example: Bakhoor House",
-      "nameAr": "مثال: بيت البخور",
+      "name": "Bakhoor House",
+      "nameAr": "بيت البخور",
       "village": "Liwa",
       "category": "Bakhoor & perfume",
       "categoryAr": "بخور وعطور",
@@ -155,8 +153,8 @@ window.LB_CATALOG = {
     },
     {
       "code": "P04",
-      "name": "Example: Umm Hamad Kitchen",
-      "nameAr": "مثال: مطبخ أم حمد",
+      "name": "Umm Hamad Kitchen",
+      "nameAr": "مطبخ أم حمد",
       "village": "Mezaira'a",
       "category": "Traditional food",
       "categoryAr": "أكلات شعبية",
@@ -210,8 +208,8 @@ window.LB_CATALOG = {
     },
     {
       "code": "P05",
-      "name": "Example: Sadu Weavers",
-      "nameAr": "مثال: نساجات السدو",
+      "name": "Sadu Weavers",
+      "nameAr": "نساجات السدو",
       "village": "Liwa",
       "category": "Crafts",
       "categoryAr": "حرف يدوية",

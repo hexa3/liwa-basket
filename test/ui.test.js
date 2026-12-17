@@ -13,6 +13,7 @@ const dir = path.join(__dirname, '..', 'app');
 
 // Tests order from the example catalogue in test/fixtures unless they ask for the shipped (empty) one.
 const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.js');
+const USER = { sub: '1001', name: 'Saeed Test', given: 'Saeed', email: 'saeed@example.com' };
 function boot(now, fetch, opts = {}) {
   const src = f => f === 'catalog.js' && !opts.shipped ? FIXTURE : path.join(dir, f);
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
@@ -24,8 +25,10 @@ function boot(now, fetch, opts = {}) {
       w.scrollTo = () => {}; w.open = u => opened.push(u); w.confirm = () => true; w.print = () => {};
       if (now) { const real = w.Date; w.Date = class extends real { constructor(...a) { super(...(a.length ? a : [now()])); } static now() { return now(); } }; }
       if (fetch) w.fetch = fetch;
+      // signed in with Google as the hub team unless the test says otherwise; opts.demo opens the demo
+      const session = opts.session !== undefined ? opts.session : opts.demo ? { mode: 'demo', role: opts.role || 'customer' } : { mode: 'google', role: opts.role || 'team', user: USER };
       // the first-visit tour has its own tests; skip it elsewhere
-      const ls = Object.assign(opts.tour ? {} : { 'lb.tour': '1' }, opts.storage);
+      const ls = Object.assign(opts.tour ? {} : { 'lb.tour.customer': '1', 'lb.tour.producer': '1', 'lb.tour.team': '1' }, session ? { 'lb.session': JSON.stringify(session) } : {}, opts.storage);
       for (const k in ls) w.localStorage.setItem(k, ls[k]);
       w.addEventListener('error', e => errors.push(e.message));
     }
@@ -117,22 +120,6 @@ test('user tests are logged and appear in the evidence report', { skip }, () => 
   assert.deepStrictEqual(errors, []);
 });
 
-test('empty hub offers demo data, and demo data is labelled and keeps real test logs', { skip }, () => {
-  const { go, $, $$, w, errors } = boot();
-  go('#/tests');
-  const f = $('#tf'); f.querySelector('[name=quote]').value = 'real'; f.dispatchEvent(new w.Event('submit', { cancelable: true }));
-  go('#/results');
-  $('#loadDemo').click();
-  assert.ok($('.note').textContent.includes('Demo data'));
-  const n = +$$('.stat b')[1].textContent;
-  assert.ok(n > 5, 'demo should show repeat orders, got ' + n);
-  go('#/report');
-  assert.match($('.note').textContent, /DEMO DATA/);
-  assert.match($('.report').textContent, /real/);
-  for (const r of ['#/home', '#/me', '#/hub', '#/run', '#/cards', '#/data', '#/p/P01', '#/nope']) go(r);
-  assert.deepStrictEqual(errors, []);
-});
-
 test('Arabic visitor screens: right-to-left, Arabic names, Arabic WhatsApp order that still imports', { skip }, () => {
   const { go, $, $$, set, submit, opened, errors, w } = boot();
   go('#/home'); $('#lang').click();
@@ -219,40 +206,13 @@ function setUpShop(b) {
   assert.ok(!$('.example-note'), 'adding a real producer turns the example banner off');
 }
 
-test('shipped app shows example producers, labelled as examples everywhere', { skip }, () => {
-  const { go, $, $$, set, submit, opened, errors } = boot(null, null, { shipped: true });
-  const banner = /Example producers to show how Liwa Basket works\. No real producers have signed up yet\./;
-  go('#/home');
-  assert.strictEqual($$('.pcard').length, 5);
-  $$('.pcard b').forEach(b => assert.match(b.textContent, /^Example: /));
-  assert.match($('.example-note').textContent, banner);
-  assert.match($('.example-note').textContent, /لم يسجّل أي منتج حقيقي بعد/);
-  for (const r of ['#/p/P02', '#/order/P02', '#/cards', '#/me']) { go(r); assert.match($('.example-note').textContent, banner, r); }
-  go('#/cards');
-  assert.strictEqual($$('.scard .stamp').length, 5, 'every stall card says EXAMPLE');
-  assert.strictEqual($$('.sticker .stamp').length, 5, 'every sticker says EXAMPLE');
-  go('#/home'); $('#lang').click();
-  $$('.pcard b').forEach(b => assert.match(b.textContent, /^مثال: /));
-  $('#lang').click();
-  // orders still reach the real hub number, and say which example producer they are for
-  go('#/order/P02'); const f = $('#ord');
-  set(f, 'q_h1', 1); set(f, 'name', 'Judge'); set(f, 'phone', '0501112222');
-  submit(f);
-  const msg = decodeURIComponent(opened.at(-1));
-  assert.match(msg, /^https:\/\/wa\.me\/971561230200\?/);
-  assert.match(msg, /From: Example: Mezaira'a Honey/);
-  assert.deepStrictEqual(errors, []);
-});
-
 test('Setup: add your own producer, products and WhatsApp number; orders go to that number', { skip }, () => {
   const b = boot(null, null, { shipped: true });
   const { go, $, $$, set, submit, opened, errors } = b;
   setUpShop(b);
   go('#/home');
   assert.match($('.plist').textContent, /Umm Ali Honey/);
-  assert.match($('.plist').textContent, /Example: Liwa Date Farm/, 'real producers sit alongside the examples');
-  assert.ok(!$('.example-note'));
-  go('#/order/P06');
+  go('#/order/P01');
   assert.strictEqual($$('input.qty').length, 1, 'stall-only bread is not offered for delivery');
   const f = $('#ord');
   set(f, 'q_i1', 2); set(f, 'name', 'Sara'); set(f, 'phone', '0502223333'); set(f, 'emirate', 'DXB');
@@ -262,24 +222,24 @@ test('Setup: add your own producer, products and WhatsApp number; orders go to t
   const msg = decodeURIComponent(opened.at(-1));
   assert.match(msg, /^https:\/\/wa\.me\/971509998888\?/);
   assert.match(msg, /2 × Sidr honey \(500 g\) = AED 300/);
-  assert.match(msg, /#LB1\|O\|LB-\w+\|P06\|Sara\|971502223333\|DXB\|\|i1:2\|/);
+  assert.match(msg, /#LB1\|O\|LB-\w+\|P01\|Sara\|971502223333\|DXB\|\|i1:2\|/);
 
   // edit the price; the order screen follows
-  go('#/setup/P06');
+  go('#/setup/P01');
   b.$$('#prows tr')[0].querySelector('[data-f="price"]').value = '120';
   submit($('#pedit'));
-  go('#/order/P06'); set($('#ord'), 'q_i1', 1); $('#ord').dispatchEvent(new b.w.Event('input'));
+  go('#/order/P01'); set($('#ord'), 'q_i1', 1); $('#ord').dispatchEvent(new b.w.Event('input'));
   assert.match($('#sum').textContent, /Total.*AED 135/); // 120 plus the edited Dubai fee of 15
 
   // the hub imports it against the same catalogue
   go('#/hub'); $('#ob').click();
   assert.match($('.flash').textContent, /Imported 1 order/);
   // a row with no price is refused, and what was typed stays on screen
-  go('#/setup/P06');
+  go('#/setup/P01');
   b.$$('#prows tr')[0].querySelector('[data-f="price"]').value = '';
   submit($('#pedit'));
   assert.match($('#perr').textContent, /Add a price for: Sidr honey/);
-  assert.strictEqual(b.w.location.hash, '#/setup/P06');
+  assert.strictEqual(b.w.location.hash, '#/setup/P01');
   assert.deepStrictEqual(errors, []);
 });
 
@@ -293,10 +253,10 @@ test('a setup link carries the whole setup to another phone', { skip }, async ()
   assert.match(link, /#\/use\?k=[\w-]+$/);
 
   const b = boot(null, null, { shipped: true });
-  b.go(link.slice(link.indexOf('#')) + '&go=P06');
+  b.go(link.slice(link.indexOf('#')) + '&go=P01');
   await new Promise(r => setTimeout(r, 10));
   b.go(b.w.location.hash);
-  assert.strictEqual(b.w.location.hash, '#/p/P06');
+  assert.strictEqual(b.w.location.hash, '#/p/P01');
   assert.match(b.$('h1').textContent, /Umm Ali Honey/);
   const saved = JSON.parse(b.w.localStorage.getItem('lb.catalog'));
   assert.strictEqual(saved.settings.hubWhatsApp, '971509998888');
@@ -311,67 +271,184 @@ test('a setup link carries the whole setup to another phone', { skip }, async ()
   assert.deepStrictEqual([...a.errors, ...b.errors, ...c.errors], []);
 });
 
-// ---------- guided tour, the judge's own order, example stall cards ----------
-test('guided tour: opens once on the home screen, every step spotlights a real button, can be skipped', { skip }, () => {
-  const b = boot(null, null, { shipped: true, tour: true });
-  const { w, $, errors } = b;
-  assert.ok($('.tour.welcome'), 'tour opens on the first visit');
-  assert.match($('.tour-card').textContent, /Marhaba! I am Salla/);
-  assert.match($('.tour-card').textContent, /The producers here are examples/);
-  const steps = w.Tour.steps;
-  for (let i = 1; i < steps.length; i++) {
-    const before = w.location.hash;
-    $('.tour-card [data-next]').click();
-    if (w.location.hash !== before) b.go(w.location.hash);
-    assert.strictEqual(w.Tour.step, i, 'step ' + i);
-    assert.ok(w.document.querySelector(steps[i].target), 'step ' + i + ' target ' + steps[i].target + ' exists on ' + w.location.hash);
-    assert.ok($('.tour-card h2').textContent.length > 0);
-  }
-  assert.match($('.tour-card').textContent, /Setup/);
-  $('.tour-card [data-next]').click(); // Finish
-  assert.ok(!$('.tour'), 'finish closes it');
-  assert.strictEqual(w.localStorage.getItem('lb.tour'), '1', 'remembered, so it does not open again');
-  // replay from the footer
-  $('#tourLink').click();
-  assert.ok($('.tour.welcome'), 'Take the tour reopens it');
-  $('.tour-card [data-close]').click();
-  assert.ok(!$('.tour'));
-  assert.deepStrictEqual(errors, []);
+// ---------- sign-in, roles and the demo ----------
+function idToken(claims) {
+  const b = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  return b({ alg: 'RS256' }) + '.' + b(Object.assign({ sub: '3003', name: 'Hessa Al Mazrouei', given_name: 'Hessa', email: 'hessa@example.com', aud: 'test-client', exp: Date.now() / 1000 + 600 }, claims)) + '.sig';
+}
+const CLEAN = /Example:|مثال:|EXAMPLE|invented|DEMO DATA|Do not submit|before the pilot|\(sample\)/;
 
-  // skippable on a fresh visit
-  const s = boot(null, null, { shipped: true, tour: true });
-  s.$('.tour-card .ghost[data-close]').click();
-  assert.ok(!s.$('.tour'));
-  assert.strictEqual(s.w.localStorage.getItem('lb.tour'), '1');
-  // seen before: stays closed
-  assert.ok(!boot(null, null, { shipped: true, tour: true, storage: { 'lb.tour': '1' } }).$('.tour'));
-  // a scanned stall QR code never starts the tour
-  assert.ok(!boot(null, null, { shipped: true, tour: true, hash: '#/p/P01?src=stall' }).$('.tour'));
+test('first visit asks customer or producer, then Google sign-in or the demo', { skip }, () => {
+  const b = boot(null, null, { shipped: true, session: null, tour: true });
+  assert.ok(b.$('#gate'), 'the welcome screen comes first');
+  assert.match(b.$('#gate').textContent, /Who are you\?/);
+  assert.ok(b.$('#gate [data-role="customer"]') && b.$('#gate [data-role="producer"]'));
+  assert.ok(b.$('#gate [data-role="team"]'), 'the team has its own way in');
+  assert.ok(!b.$('.tour'), 'the tour waits');
+  b.$('#gate [data-role="producer"]').click();
+  assert.ok(b.$('#gbtn'), 'then sign in with Google');
+  assert.match(b.$('#gate').textContent, /Sign in to set up your shop/);
+  assert.match(b.$('#gate').textContent, /Try the demo/);
+  b.$('#gateBack').click();
+  assert.match(b.$('#gate').textContent, /Who are you\?/);
+  b.$('#gateLang').click();
+  assert.match(b.$('#gate').textContent, /من أنت؟/);
+  b.$('#gate [data-role="customer"]').click();
+  let reloaded = 0; b.w.Account.reload = () => { reloaded++; };
+  b.$('#tryDemo').click();
+  assert.strictEqual(reloaded, 1);
+  assert.deepStrictEqual(JSON.parse(b.w.localStorage.getItem('lb.session')).role, 'customer');
+  // a customer scanning a stall card goes straight to the producer, with no sign-in in the way
+  const scan = boot(null, null, { shipped: true, session: null, hash: '#/p/P01?src=stall' });
+  assert.ok(!scan.$('#gate'));
 });
 
-test('guided tour follows the producer the visitor picks, and speaks Arabic', { skip }, () => {
-  const b = boot(null, null, { shipped: true, tour: true });
-  const { w, $, $$ } = b;
+test('signed in, a customer sees only real producers, and an honest empty list before any join', { skip }, () => {
+  const b = boot(null, null, { shipped: true, session: null });
+  let reloaded = 0; b.w.Account.reload = () => { reloaded++; };
+  b.w.Account._setClientId('test-client');
+  b.$('#gate [data-role="customer"]').click();
+  b.w.Account.handleCredential({ credential: idToken() });
+  assert.strictEqual(reloaded, 1);
+  const saved = b.w.localStorage.getItem('lb.session');
+  assert.strictEqual(JSON.parse(saved).mode, 'google');
+  // an older phone with demo orders and example producers saved under the real keys gets a clean start
+  const { go, $, $$, errors } = boot(null, null, { shipped: true, session: null, storage: { 'lb.session': saved,
+    'lb.hub': JSON.stringify({ customers: [], connections: [{ customer: 'x', producer: 'P01', at: 1 }], orders: [], runs: [], tests: [], demo: true }),
+    'lb.catalog': JSON.stringify({ settings: {}, producers: [{ code: 'P01', name: 'Liwa Date Farm', example: true, products: [] }] }) } });
+  assert.ok(!$('#gate')); assert.ok(!$('#demoBar'));
+  assert.match($('#acct').textContent, /Hessa · Customer/);
+  assert.strictEqual($('body').getAttribute('data-role'), 'customer');
+  assert.strictEqual($$('.pcard').length, 0, 'no sample producers for a signed-in customer');
+  assert.match($('#view').textContent, /No producers are listed yet/);
+  assert.doesNotMatch($('#view').textContent, CLEAN);
+  go('#/report');
+  assert.match($('.report').textContent, /The pilot has not started yet/);
+  assert.doesNotMatch($('.report').textContent, /sample data|NaN|undefined/);
+  go('#/p/P01');
+  assert.doesNotMatch($('#view').textContent, /Liwa Date Farm/);
+  assert.deepStrictEqual(errors, []);
+});
+
+test('the demo: sample producers and a sample week, one calm demo bar, nothing unfinished on any screen', { skip }, () => {
+  const { go, $, $$, w, opened, set, submit, errors } = boot(null, null, { shipped: true, demo: true, role: 'team' });
+  assert.match($('#demoBar').textContent, /Demo mode: sample data/);
+  const screens = ['#/hub', '#/run', '#/cards', '#/results', '#/tests', '#/report', '#/setup', '#/data', '#/home', '#/me', '#/p/P02', '#/order/P02'];
+  for (const r of screens) {
+    go(r);
+    assert.doesNotMatch($('#view').textContent, CLEAN, r + ' reads as a finished app');
+  }
+  go('#/results');
+  assert.ok(+$$('.stat b')[1].textContent > 5, 'the sample week has repeat orders');
+  go('#/report');
+  assert.match($('.report header').textContent, /sample data \(demo\)/, 'a printed demo report still says so');
+  go('#/home');
+  assert.strictEqual($$('.pcard').length, 5);
+  assert.match($('.plist').textContent, /Liwa Date Farm/);
+  // demo messages reach the real hub number, so they say they come from the demo
+  go('#/order/P02'); const f = $('#ord');
+  set(f, 'q_h1', 1); set(f, 'name', 'Judge'); set(f, 'phone', '0501112222'); submit(f);
+  const msg = decodeURIComponent(opened.at(-1));
+  assert.match(msg, /^https:\/\/wa\.me\/971561230200\?text=\(Demo, not a real order or contact\)/);
+  // and the demo lives apart from real data
+  assert.ok(w.localStorage.getItem('lb.hub.demo'));
+  assert.strictEqual(w.localStorage.getItem('lb.hub'), null);
+  assert.deepStrictEqual(errors, []);
+});
+
+test('a producer sets up their shop, sends it to the team, prints their stall card; the team adds it in one tap', { skip }, () => {
+  const USERP = { sub: 'prod-77', name: 'Umm Ali', given: 'Umm Ali', email: 'ummali@example.com' };
+  const p = boot(null, null, { shipped: true, session: { mode: 'google', role: 'producer', user: USERP } });
+  assert.strictEqual(p.$('body').getAttribute('data-role'), 'producer', 'the producer tabs show (style.css hides the rest)');
+  assert.ok(p.$('#pedit'), 'first time: set up your shop');
+  assert.match(p.$('h1').textContent, /Set up your shop/);
+  const f = p.$('#pedit');
+  f.querySelector('[name=name]').value = 'Umm Ali Honey'; f.querySelector('[name=village]').value = 'Liwa';
+  const row = p.$$('#prows tr')[0];
+  row.querySelector('[data-f="name"]').value = 'Sidr honey'; row.querySelector('[data-f="unit"]').value = '500 g'; row.querySelector('[data-f="price"]').value = '150';
+  p.submit(f);
+  assert.match(p.$('.flash').textContent, /Your shop is ready/);
+  assert.match(p.$('#view').textContent, /Sidr honey/);
+  p.$('#sendShop').click();
+  const msg = decodeURIComponent(p.opened.at(-1));
+  assert.match(msg, /^https:\/\/wa\.me\/971561230200\?text=Salam! I would like to join Liwa Basket with my shop, Umm Ali Honey/);
+  const link = msg.slice(msg.indexOf('https://example.github.io'));
+  p.go('#/mycard');
+  assert.ok(p.$('.scard .qr svg'), 'the stall card has a QR code');
+  assert.match(p.$('.note').textContent, /once the Liwa Basket team has added your shop/);
+  p.go('#/porders');
+  assert.match(p.$('#view').textContent, /Before each Liwa Run, the team sends you a packing list/);
+  const code = p.w.Liwa.myShop();
+  assert.match(code, /^G[0-9A-Z]{4}$/);
+
+  // the team opens the link from WhatsApp
+  const t = boot(null, null, { shipped: true, hash: link.slice(link.indexOf('#')) });
+  assert.match(t.$('#view').textContent, /Umm Ali Honey, Liwa sent their shop/);
+  t.$('#joinYes').click(); t.go(t.w.location.hash);
+  assert.match(t.$('.flash').textContent, /Added Umm Ali Honey/);
+  t.go('#/p/' + code);
+  assert.match(t.$('#view').textContent, /Sidr honey/, 'same code on the producer\'s phone and the hub');
+  assert.deepStrictEqual(p.errors.concat(t.errors), []);
+});
+
+test('in the demo, a producer sees a live shop with its orders', { skip }, () => {
+  const { go, $, $$, errors } = boot(null, null, { shipped: true, demo: true, role: 'producer' });
+  go('#/shop');
+  assert.match($('#view').textContent, /Your shop is live/);
+  go('#/porders');
+  assert.ok($$('#view table tr').length > 2, 'sample orders for this producer');
+  assert.doesNotMatch($('#view').textContent, CLEAN);
+  assert.deepStrictEqual(errors, []);
+});
+
+// ---------- guided tour, per role ----------
+for (const role of ['customer', 'producer', 'team']) {
+  test(`guided tour for a ${role}: opens once, every step spotlights a real part of the screen, can be skipped`, { skip }, () => {
+    const b = boot(null, null, { shipped: true, demo: true, role, tour: true });
+    const { w, $, errors } = b;
+    assert.ok($('.tour.welcome'), 'tour opens on the first visit');
+    assert.match($('.tour-card').textContent, /Marhaba! I am Salla/);
+    const steps = w.Tour.steps;
+    assert.ok(steps.length >= 5);
+    for (let i = 1; i < steps.length; i++) {
+      const before = w.location.hash;
+      $('.tour-card [data-next]').click();
+      if (w.location.hash !== before) b.go(w.location.hash);
+      assert.strictEqual(w.Tour.step, i, 'step ' + i);
+      assert.ok(w.document.querySelector(steps[i].target), role + ' step ' + i + ' target ' + steps[i].target + ' exists on ' + w.location.hash);
+    }
+    $('.tour-card [data-next]').click(); // Finish
+    assert.ok(!$('.tour'));
+    assert.strictEqual(w.localStorage.getItem('lb.tour.' + role), '1');
+    $('#tourLink').click();
+    assert.ok($('.tour.welcome'), 'Take the tour reopens it');
+    $('.tour-card .ghost[data-close]').click();
+    assert.ok(!$('.tour'));
+    assert.deepStrictEqual(errors, []);
+  });
+}
+
+test('guided tour follows the producer the customer picks, speaks Arabic, never opens on a scanned card', { skip }, () => {
+  const b = boot(null, null, { shipped: true, demo: true, role: 'customer', tour: true });
+  const { w, $ } = b;
   $('.tour-card [data-lang="ar"]').click();
   assert.strictEqual($('.tour-card').getAttribute('dir'), 'rtl');
   assert.match($('.tour-card').textContent, /مرحبا! أنا سلّة/);
   $('.tour-card [data-next]').click();
-  assert.strictEqual(w.Tour.step, 1);
-  b.go('#/p/P03'); // the visitor taps the third example producer
+  b.go('#/p/P03');
   assert.strictEqual(w.Tour.step, 2);
   assert.strictEqual(w.Tour.producer, 'P03');
   $('.tour-card [data-next]').click(); b.go(w.location.hash);
   assert.strictEqual(w.location.hash, '#/order/P03');
-  assert.match($('.tour-card').textContent, /اطلب من البيت/);
   $('.tour-card [data-next]').click();
   assert.match($('.tour-card').textContent, /971561230200/, 'names the real hub number');
-  assert.ok($$('.tour-dots button').length === w.Tour.steps.length - 1);
+  assert.ok(!boot(null, null, { shipped: true, demo: true, role: 'customer', tour: true, hash: '#/p/P01?src=stall' }).$('.tour'));
 });
 
 test('a judge\'s own test order flows from the visitor screens through the inbox to the Liwa Run', { skip }, () => {
   let t = Date.UTC(2026, 11, 18, 14);
-  const b = boot(() => t, null, { shipped: true });
-  const { go, $, $$, set, submit, errors } = b;
+  const b = boot(() => t);
+  const { go, $, set, submit, errors } = b;
   go('#/hub'); $('#ob').click();
   assert.match($('.flash').textContent, /Nothing sent from this device yet/);
   go('#/p/P01'); let f = $('#save');
@@ -381,27 +458,22 @@ test('a judge\'s own test order flows from the visitor screens through the inbox
   set(f, 'q_k1', 2); submit(f);
   assert.match($('h1').textContent, /Order LB-/);
   go('#/hub');
-  assert.match($('#ob').textContent, /\(2\)/, 'the save and the order are waiting to import');
+  assert.match($('#ob').textContent, /\(2\)/);
   $('#ob').click();
   assert.match($('.flash').textContent, /Imported 1 order\(s\), 1 new connection\(s\), 1 new customer/);
-  assert.match($('#view').textContent, /Example: Liwa Date Farm/);
-  $('[data-adv]').click(); // confirm
+  $('[data-adv]').click();
   go('#/run');
   assert.match($('.stats').textContent, /1parcels/);
   assert.match($('#view').textContent, /2 × Khalas dates \(1 kg\)/);
-  assert.match($('#view').textContent, /Judge/);
-  go('#/results');
-  assert.ok($('#demoBtn'), 'demo orders can still be loaded');
   assert.deepStrictEqual(errors, []);
 });
 
-test('every example stall card QR code scans to its producer page, and the card says EXAMPLE', { skip }, () => {
-  const { go, $$ } = boot(null, null, { shipped: true });
+test('every demo stall card QR code scans to its producer page', { skip }, () => {
+  const { go, $$ } = boot(null, null, { shipped: true, demo: true, role: 'team' });
   go('#/cards');
   const cards = $$('.scard');
   assert.strictEqual(cards.length, 5);
   cards.forEach((card, i) => {
-    assert.match(card.textContent, /EXAMPLE/);
     const svg = card.querySelector('.qr svg');
     const n = +svg.getAttribute('viewBox').split(' ')[2], sc = 4, N = n * sc;
     const data = new Uint8ClampedArray(N * N * 4).fill(255);

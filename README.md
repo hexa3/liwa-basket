@@ -24,10 +24,10 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 
 ## Where Liwa Basket stands
 
-- **Working:** producer pages in Arabic and English, save and reorder on WhatsApp, the hub inbox, Liwa Run lists, results and the evidence report. The hub sets its own producers, products, prices and WhatsApp number in **Setup**. A guided tour opens on the first visit. 29 automated tests pass, including scanning every printed QR card.
+- **Working:** producer pages in Arabic and English, save and reorder on WhatsApp, the hub inbox, Liwa Run lists, results and the evidence report. The hub sets its own producers, products, prices and WhatsApp number in **Setup**. A guided tour opens on the first visit. 34 automated tests pass, including scanning every printed QR card.
 - **Tested with real people:** two people outside the team used Liwa Basket on their own phones in recorded video calls on 14 December: a regular visitor who goes to Liwa every December, and a university student who recently moved to the UAE. Both found it simple, with nothing confusing or slow, and the regular visitor would use it on their next trip to Liwa.
 - **Next, because of them:** one wanted more to do in the app as a frequent buyer, and the other pointed out that many visitors speak neither Arabic nor English. So features for frequent buyers, and pages in Malayalam and Filipino, come next. They are not built yet. Details: [docs/user-tests.md](docs/user-tests.md).
-- **Not started yet:** we have not signed up real producers. The live app shows five **example** producers, labelled as examples on every screen and on every printed card, so the whole flow can be tried. Orders already reach the hub WhatsApp, +971 56 123 0200.
+- **Not started yet:** we have not signed up real producers, so someone who signs in sees none yet. **Try the demo** shows five sample producers and a sample week of orders, with a "Demo mode" bar on every screen, so the whole flow can be tried. Orders already reach the hub WhatsApp, +971 56 123 0200.
 - **Estimated impact:** AED 4,000 in repeat sales to Liwa producers in one season, **projected** (middle case, not measured). Sources and calculations: [docs/estimated-impact.md](docs/estimated-impact.md).
 
 ## Partners we've contacted
@@ -36,11 +36,11 @@ On 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking fo
 
 ## Two-minute tour for judges
 
-1. Open the [live app](https://hexa3.github.io/liwa-basket/app/) and follow the guided tour that opens on the first visit (replay it any time from **Take the tour** at the bottom of the page). It takes about two minutes and works on a phone. The producers you see are **examples**, labelled as such on every screen: no real producers have signed up yet.
-2. As a visitor: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp to the hub, +971 56 123 0200, with the order ready to send.
-3. As the hub: **Inbox → Import messages sent from this device** brings in the order you just sent. **Confirm** it, and **Liwa Run** gives the packing list, the drops by emirate and the youth pay.
-4. **Results** shows the funnel from stall visit to reorder, day by day; **Load demo orders** fills it with an invented week, labelled as demo. **Report** puts the results on one page.
-5. **Stall cards** are the printable QR cards that start it all; the example ones say EXAMPLE. **Setup** is where a real hub adds its own producers, products, prices and WhatsApp number.
+1. Open the [live app](https://hexa3.github.io/liwa-basket/app/). It asks whether you are a **customer** or a **producer** (the hub team has its own link), then **Sign in with Google** or **Try the demo**. The demo fills every screen with sample producers and a sample week, with a "Demo mode" bar at the top. A short guided tour for your role opens next; **Take the tour** at the bottom replays it.
+2. As a customer: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp to the hub, +971 56 123 0200, with the order ready to send.
+3. As a producer: **My shop** (your products and prices; a new producer sends it to the team on WhatsApp in one tap), **Stall card** (your printable QR card) and **My orders**.
+4. As the team (**Switch role**): **Inbox → Import messages sent from this device** brings in the order you just sent; **Confirm** it, and **Liwa Run** gives the packing list, the drops by emirate and the youth pay. **Results** and **Report** show the funnel from stall visit to reorder.
+5. **Setup** is where the team adds producers, prices and the hub WhatsApp number, or adds a producer's shop from the link they sent.
 
 ## Who in Al Dhafra gains, and what they gain
 
@@ -122,7 +122,7 @@ Changes save on that phone straight away. To get them onto other phones:
 - **Copy setup link** (or a producer's **Copy link**) and send it on WhatsApp. Opening it loads the whole setup on that phone.
 - **Download catalog.js** and replace `app/catalog.js` in this repository with it. Every phone that opens the app, and every stall card QR code, then gets your setup. Then open **Stall cards** and print.
 
-The `app/catalog.js` in this repository has the hub number, the default fees and five **example** producers (`example: true`, names starting "Example:" / "مثال:", no WhatsApp numbers of their own). While only examples are listed, every visitor screen and stall card says so. Adding or loading a real producer in Setup turns the example banner off; the examples stay listed, still labelled, until the hub removes them.
+The `app/catalog.js` in this repository has the hub number, the default fees and the demo's five sample producers (`example: true`, no WhatsApp numbers of their own). They appear only in **Try the demo**, never to someone who signed in. Real producers either set up their shop in the app (**My shop → Send my shop on WhatsApp**, which the team adds with one tap) or are added by the team in **Setup**.
 
 ## Files
 
@@ -151,5 +151,6 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - Pastel paper cut-out design with Salla the basket, and an optional AI assistant that turns free-text WhatsApp orders into draft orders and replies.
 - Phone numbers typed in Arabic digits (٠٥٠…) are understood.
 - **Setup** screen: the hub sets its own producers, products, prices and WhatsApp number, and shares them by link or as a new `catalog.js`.
-- Example producers, labelled as examples on every screen and printed card, so the app can be tried before real producers join.
-- A guided tour on the first visit, in English and Arabic.
+- **Sign in with Google** or **Try the demo**; customers, producers and the team each see their own screens. The demo keeps its sample producers and orders apart from real data.
+- Producers set up their own shop and stall card, and send it to the team in one tap.
+- A guided tour for each role on the first visit, in English and Arabic.
