@@ -19,12 +19,14 @@ function boot(now, fetch, opts = {}) {
     .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(src(f), 'utf8').replace(/<\/script/g, '<\\/script') + '</script>');
   const errors = [], opened = [];
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', url: 'https://example.github.io/liwa-basket/app/index.html', pretendToBeVisual: true,
+    runScripts: 'dangerously', url: 'https://example.github.io/liwa-basket/app/index.html' + (opts.hash || ''), pretendToBeVisual: true,
     beforeParse(w) {
       w.scrollTo = () => {}; w.open = u => opened.push(u); w.confirm = () => true; w.print = () => {};
       if (now) { const real = w.Date; w.Date = class extends real { constructor(...a) { super(...(a.length ? a : [now()])); } static now() { return now(); } }; }
       if (fetch) w.fetch = fetch;
-      if (opts.storage) for (const k in opts.storage) w.localStorage.setItem(k, opts.storage[k]);
+      // the first-visit tour has its own tests; skip it elsewhere
+      const ls = Object.assign(opts.tour ? {} : { 'lb.tour': '1' }, opts.storage);
+      for (const k in ls) w.localStorage.setItem(k, ls[k]);
       w.addEventListener('error', e => errors.push(e.message));
     }
   });
@@ -214,16 +216,31 @@ function setUpShop(b) {
   submit(f);
   assert.strictEqual(b.w.location.hash, '#/setup');
   assert.match($('.flash').textContent, /Added Umm Ali Honey with 2 product/);
+  assert.ok(!$('.example-note'), 'adding a real producer turns the example banner off');
 }
 
-test('shipped app has no sample producers and points the hub to Setup', { skip }, () => {
-  const { go, $, $$, errors } = boot(null, null, { shipped: true });
+test('shipped app shows example producers, labelled as examples everywhere', { skip }, () => {
+  const { go, $, $$, set, submit, opened, errors } = boot(null, null, { shipped: true });
+  const banner = /Example producers to show how Liwa Basket works\. No real producers have signed up yet\./;
   go('#/home');
-  assert.strictEqual($$('.pcard').length, 0);
-  assert.match($('#view').textContent, /No producers here yet/);
-  go('#/hub');
-  assert.match($('.note').textContent, /open Setup and add your producers/);
-  for (const r of ['#/me', '#/run', '#/cards', '#/results', '#/report', '#/data', '#/setup', '#/p/P01', '#/order/P01']) go(r);
+  assert.strictEqual($$('.pcard').length, 5);
+  $$('.pcard b').forEach(b => assert.match(b.textContent, /^Example: /));
+  assert.match($('.example-note').textContent, banner);
+  assert.match($('.example-note').textContent, /لم يسجّل أي منتج حقيقي بعد/);
+  for (const r of ['#/p/P02', '#/order/P02', '#/cards', '#/me']) { go(r); assert.match($('.example-note').textContent, banner, r); }
+  go('#/cards');
+  assert.strictEqual($$('.scard .stamp').length, 5, 'every stall card says EXAMPLE');
+  assert.strictEqual($$('.sticker .stamp').length, 5, 'every sticker says EXAMPLE');
+  go('#/home'); $('#lang').click();
+  $$('.pcard b').forEach(b => assert.match(b.textContent, /^مثال: /));
+  $('#lang').click();
+  // orders still reach the real hub number, and say which example producer they are for
+  go('#/order/P02'); const f = $('#ord');
+  set(f, 'q_h1', 1); set(f, 'name', 'Judge'); set(f, 'phone', '0501112222');
+  submit(f);
+  const msg = decodeURIComponent(opened.at(-1));
+  assert.match(msg, /^https:\/\/wa\.me\/971561230200\?/);
+  assert.match(msg, /From: Example: Mezaira'a Honey/);
   assert.deepStrictEqual(errors, []);
 });
 
@@ -233,7 +250,9 @@ test('Setup: add your own producer, products and WhatsApp number; orders go to t
   setUpShop(b);
   go('#/home');
   assert.match($('.plist').textContent, /Umm Ali Honey/);
-  go('#/order/P01');
+  assert.match($('.plist').textContent, /Example: Liwa Date Farm/, 'real producers sit alongside the examples');
+  assert.ok(!$('.example-note'));
+  go('#/order/P06');
   assert.strictEqual($$('input.qty').length, 1, 'stall-only bread is not offered for delivery');
   const f = $('#ord');
   set(f, 'q_i1', 2); set(f, 'name', 'Sara'); set(f, 'phone', '0502223333'); set(f, 'emirate', 'DXB');
@@ -243,24 +262,24 @@ test('Setup: add your own producer, products and WhatsApp number; orders go to t
   const msg = decodeURIComponent(opened.at(-1));
   assert.match(msg, /^https:\/\/wa\.me\/971509998888\?/);
   assert.match(msg, /2 × Sidr honey \(500 g\) = AED 300/);
-  assert.match(msg, /#LB1\|O\|LB-\w+\|P01\|Sara\|971502223333\|DXB\|\|i1:2\|/);
+  assert.match(msg, /#LB1\|O\|LB-\w+\|P06\|Sara\|971502223333\|DXB\|\|i1:2\|/);
 
   // edit the price; the order screen follows
-  go('#/setup/P01');
+  go('#/setup/P06');
   b.$$('#prows tr')[0].querySelector('[data-f="price"]').value = '120';
   submit($('#pedit'));
-  go('#/order/P01'); set($('#ord'), 'q_i1', 1); $('#ord').dispatchEvent(new b.w.Event('input'));
+  go('#/order/P06'); set($('#ord'), 'q_i1', 1); $('#ord').dispatchEvent(new b.w.Event('input'));
   assert.match($('#sum').textContent, /Total.*AED 135/); // 120 plus the edited Dubai fee of 15
 
   // the hub imports it against the same catalogue
   go('#/hub'); $('#ob').click();
   assert.match($('.flash').textContent, /Imported 1 order/);
   // a row with no price is refused, and what was typed stays on screen
-  go('#/setup/P01');
+  go('#/setup/P06');
   b.$$('#prows tr')[0].querySelector('[data-f="price"]').value = '';
   submit($('#pedit'));
   assert.match($('#perr').textContent, /Add a price for: Sidr honey/);
-  assert.strictEqual(b.w.location.hash, '#/setup/P01');
+  assert.strictEqual(b.w.location.hash, '#/setup/P06');
   assert.deepStrictEqual(errors, []);
 });
 
@@ -274,10 +293,10 @@ test('a setup link carries the whole setup to another phone', { skip }, async ()
   assert.match(link, /#\/use\?k=[\w-]+$/);
 
   const b = boot(null, null, { shipped: true });
-  b.go(link.slice(link.indexOf('#')) + '&go=P01');
+  b.go(link.slice(link.indexOf('#')) + '&go=P06');
   await new Promise(r => setTimeout(r, 10));
   b.go(b.w.location.hash);
-  assert.strictEqual(b.w.location.hash, '#/p/P01');
+  assert.strictEqual(b.w.location.hash, '#/p/P06');
   assert.match(b.$('h1').textContent, /Umm Ali Honey/);
   const saved = JSON.parse(b.w.localStorage.getItem('lb.catalog'));
   assert.strictEqual(saved.settings.hubWhatsApp, '971509998888');
@@ -290,4 +309,109 @@ test('a setup link carries the whole setup to another phone', { skip }, async ()
   c.$('#useYes').click(); c.go(c.w.location.hash);
   assert.match(c.$('.plist').textContent, /Umm Ali Honey/);
   assert.deepStrictEqual([...a.errors, ...b.errors, ...c.errors], []);
+});
+
+// ---------- guided tour, the judge's own order, example stall cards ----------
+test('guided tour: opens once on the home screen, every step spotlights a real button, can be skipped', { skip }, () => {
+  const b = boot(null, null, { shipped: true, tour: true });
+  const { w, $, errors } = b;
+  assert.ok($('.tour.welcome'), 'tour opens on the first visit');
+  assert.match($('.tour-card').textContent, /Marhaba! I am Salla/);
+  assert.match($('.tour-card').textContent, /The producers here are examples/);
+  const steps = w.Tour.steps;
+  for (let i = 1; i < steps.length; i++) {
+    const before = w.location.hash;
+    $('.tour-card [data-next]').click();
+    if (w.location.hash !== before) b.go(w.location.hash);
+    assert.strictEqual(w.Tour.step, i, 'step ' + i);
+    assert.ok(w.document.querySelector(steps[i].target), 'step ' + i + ' target ' + steps[i].target + ' exists on ' + w.location.hash);
+    assert.ok($('.tour-card h2').textContent.length > 0);
+  }
+  assert.match($('.tour-card').textContent, /Setup/);
+  $('.tour-card [data-next]').click(); // Finish
+  assert.ok(!$('.tour'), 'finish closes it');
+  assert.strictEqual(w.localStorage.getItem('lb.tour'), '1', 'remembered, so it does not open again');
+  // replay from the footer
+  $('#tourLink').click();
+  assert.ok($('.tour.welcome'), 'Take the tour reopens it');
+  $('.tour-card [data-close]').click();
+  assert.ok(!$('.tour'));
+  assert.deepStrictEqual(errors, []);
+
+  // skippable on a fresh visit
+  const s = boot(null, null, { shipped: true, tour: true });
+  s.$('.tour-card .ghost[data-close]').click();
+  assert.ok(!s.$('.tour'));
+  assert.strictEqual(s.w.localStorage.getItem('lb.tour'), '1');
+  // seen before: stays closed
+  assert.ok(!boot(null, null, { shipped: true, tour: true, storage: { 'lb.tour': '1' } }).$('.tour'));
+  // a scanned stall QR code never starts the tour
+  assert.ok(!boot(null, null, { shipped: true, tour: true, hash: '#/p/P01?src=stall' }).$('.tour'));
+});
+
+test('guided tour follows the producer the visitor picks, and speaks Arabic', { skip }, () => {
+  const b = boot(null, null, { shipped: true, tour: true });
+  const { w, $, $$ } = b;
+  $('.tour-card [data-lang="ar"]').click();
+  assert.strictEqual($('.tour-card').getAttribute('dir'), 'rtl');
+  assert.match($('.tour-card').textContent, /مرحبا! أنا سلّة/);
+  $('.tour-card [data-next]').click();
+  assert.strictEqual(w.Tour.step, 1);
+  b.go('#/p/P03'); // the visitor taps the third example producer
+  assert.strictEqual(w.Tour.step, 2);
+  assert.strictEqual(w.Tour.producer, 'P03');
+  $('.tour-card [data-next]').click(); b.go(w.location.hash);
+  assert.strictEqual(w.location.hash, '#/order/P03');
+  assert.match($('.tour-card').textContent, /اطلب من البيت/);
+  $('.tour-card [data-next]').click();
+  assert.match($('.tour-card').textContent, /971561230200/, 'names the real hub number');
+  assert.ok($$('.tour-dots button').length === w.Tour.steps.length - 1);
+});
+
+test('a judge\'s own test order flows from the visitor screens through the inbox to the Liwa Run', { skip }, () => {
+  let t = Date.UTC(2026, 11, 18, 14);
+  const b = boot(() => t, null, { shipped: true });
+  const { go, $, $$, set, submit, errors } = b;
+  go('#/hub'); $('#ob').click();
+  assert.match($('.flash').textContent, /Nothing sent from this device yet/);
+  go('#/p/P01'); let f = $('#save');
+  set(f, 'name', 'Judge'); set(f, 'phone', '050 765 4321'); set(f, 'emirate', 'AUH'); set(f, 'consent', true);
+  submit(f);
+  go('#/order/P01'); f = $('#ord');
+  set(f, 'q_k1', 2); submit(f);
+  assert.match($('h1').textContent, /Order LB-/);
+  go('#/hub');
+  assert.match($('#ob').textContent, /\(2\)/, 'the save and the order are waiting to import');
+  $('#ob').click();
+  assert.match($('.flash').textContent, /Imported 1 order\(s\), 1 new connection\(s\), 1 new customer/);
+  assert.match($('#view').textContent, /Example: Liwa Date Farm/);
+  $('[data-adv]').click(); // confirm
+  go('#/run');
+  assert.match($('.stats').textContent, /1parcels/);
+  assert.match($('#view').textContent, /2 × Khalas dates \(1 kg\)/);
+  assert.match($('#view').textContent, /Judge/);
+  go('#/results');
+  assert.ok($('#demoBtn'), 'demo orders can still be loaded');
+  assert.deepStrictEqual(errors, []);
+});
+
+test('every example stall card QR code scans to its producer page, and the card says EXAMPLE', { skip }, () => {
+  const { go, $$ } = boot(null, null, { shipped: true });
+  go('#/cards');
+  const cards = $$('.scard');
+  assert.strictEqual(cards.length, 5);
+  cards.forEach((card, i) => {
+    assert.match(card.textContent, /EXAMPLE/);
+    const svg = card.querySelector('.qr svg');
+    const n = +svg.getAttribute('viewBox').split(' ')[2], sc = 4, N = n * sc;
+    const data = new Uint8ClampedArray(N * N * 4).fill(255);
+    for (const m of svg.querySelector('path').getAttribute('d').matchAll(/M(\d+) (\d+)/g)) {
+      for (let dy = 0; dy < sc; dy++) for (let dx = 0; dx < sc; dx++) {
+        const p = ((+m[2] * sc + dy) * N + +m[1] * sc + dx) * 4; data[p] = data[p + 1] = data[p + 2] = 0;
+      }
+    }
+    const r = jsQR(data, N, N);
+    assert.ok(r, 'card ' + i + ' did not decode');
+    assert.match(r.data, new RegExp('#/p/P0' + (i + 1) + '\\?src=stall$'));
+  });
 });

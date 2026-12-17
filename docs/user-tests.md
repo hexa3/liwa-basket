@@ -22,7 +22,7 @@ These are not built yet.
 
 ## Not tested yet
 
-We have not signed up real producers yet. The app ships with no producers: the hub adds its own producers, products, prices and WhatsApp number in **Setup**. Contacts and orders go to the hub WhatsApp, +971 56 123 0200.
+We have not signed up real producers yet. The app shows five example producers, labelled as examples, so the flow can be tried; a real hub adds its own producers, products, prices and WhatsApp number in **Setup**. Contacts and orders go to the hub WhatsApp, +971 56 123 0200.
 
 ## Adding a session
 

@@ -22,7 +22,9 @@
       p.products = (Array.isArray(p.products) ? p.products : []).filter(function (x) { return x && x.id && x.name; });
       return p;
     });
-    return { settings: s, producers: producers };
+    // sample: the published examples are on show; off as soon as a real producer is added or loaded
+    var sample = !!c.sample && producers.every(function (p) { return p.example; });
+    return { sample: sample, settings: s, producers: producers };
   }
   var CAT, S;
   function useCat(c) { CAT = normCat(c); S = CAT.settings; }
@@ -62,7 +64,12 @@
   }
   function baseUrl() { return location.href.split('#')[0]; }
   function producerUrl(code, src) { return baseUrl() + '#/p/' + code + (src ? '?src=' + src : ''); }
-  function sampleNote() { return ''; }
+  function sampleNote() {
+    if (!CAT.sample) return '';
+    return '<div class="note example-note"><b lang="en" dir="ltr">Example producers to show how Liwa Basket works. No real producers have signed up yet.</b>' +
+      '<span class="ar" lang="ar" dir="rtl">منتجون للتوضيح فقط، لشرح طريقة عمل سلة ليوا. لم يسجّل أي منتج حقيقي بعد.</span></div>';
+  }
+  function exampleStamp(p) { return p.example ? '<div class="stamp" aria-label="Example">EXAMPLE · <span lang="ar">مثال</span></div>' : ''; }
   /** Team screens: point at Setup while there is nothing to work with yet. */
   function setupNote() {
     var miss = [];
@@ -247,7 +254,7 @@
       var p = C.producer(CAT, s.producer);
       return '<tr><td dir="ltr">' + e(s.ref) + '</td><td>' + e(p ? pname(p) : s.producer) + '</td><td class="num">' + vaed(s.total) + '</td><td>' + vdate(s.at) + '</td></tr>';
     }).join('');
-    return '<div class="row between"><h1>' + T('myProducers') + '</h1>' + langBtn() + '</div>' +
+    return sampleNote() + '<div class="row between"><h1>' + T('myProducers') + '</h1>' + langBtn() + '</div>' +
       (list ? '<div class="plist">' + list + '</div>' : '<div class="card muted">' + T('noneSaved') + '</div>') +
       (sent ? '<h2>' + T('myOrders') + '</h2><div class="card"><table><tr><th>' + T('ref') + '</th><th>' + T('producer') + '</th><th class="num">' + T('total') + '</th><th>' + T('sentCol') + '</th></tr>' + sent + '</table></div>' : '');
   };
@@ -324,16 +331,16 @@
   // ---------- hub: stall cards ----------
   routes.cards = function () {
     return '<div class="noprint"><h1>Stall cards</h1><p class="muted">Print one per stall, A5 or A6. Visitors scan to save the producer. Cards carry <code>?src=stall</code> so the results show where each customer came from. Put a small sticker version on every product too (<code>?src=pack</code>).</p>' +
-      '<div class="row" style="margin-bottom:12px"><button onclick="print()">Print all</button></div>' + setupNote() +
+      '<div class="row" style="margin-bottom:12px"><button onclick="print()">Print all</button></div>' + setupNote() + sampleNote() +
       (unpublished() ? '<div class="note">These QR codes open the published app, which does not have your latest Setup changes yet. Publish them first: <a href="#/setup">Setup</a> → Download catalog.js, then replace app/catalog.js in the repository.</div>' : '') + '</div>' +
       CAT.producers.map(function (p) { return stallCard(p, 'stall'); }).join('') +
       '<h2 class="noprint">Product stickers</h2><div class="stickers">' + CAT.producers.map(function (p) {
-        return '<div class="sticker"><div class="qr">' + window.QR.svg(producerUrl(p.code, 'pack')) + '</div><div><b>' + e(p.name) + '</b><br><span class="ar" lang="ar">اطلبها مرة ثانية</span><br><span class="small">Order again · Liwa Basket</span></div></div>';
+        return '<div class="sticker' + (p.example ? ' ex' : '') + '"><div class="qr">' + window.QR.svg(producerUrl(p.code, 'pack')) + '</div><div>' + (p.example ? '<span class="stamp sm">EXAMPLE</span><br>' : '') + '<b>' + e(p.name) + '</b><br><span class="ar" lang="ar">اطلبها مرة ثانية</span><br><span class="small">Order again · Liwa Basket</span></div></div>';
       }).join('') + '</div>';
   };
   function stallCard(p, src) {
     var url = producerUrl(p.code, src);
-    return '<div class="scard" style="--c:' + e(p.colour) + '"><div class="ar big" lang="ar" dir="rtl">أعجبك؟ اطلبه مرة ثانية من بيتك</div>' +
+    return '<div class="scard' + (p.example ? ' ex' : '') + '" style="--c:' + e(p.colour) + '">' + exampleStamp(p) + '<div class="ar big" lang="ar" dir="rtl">أعجبك؟ اطلبه مرة ثانية من بيتك</div>' +
       '<div class="en">Liked it? Order it again from home.</div>' +
       '<div class="qr">' + window.QR.svg(url) + '</div>' +
       '<div class="pname">' + e(p.name) + (p.nameAr ? '<br><span class="ar" lang="ar">' + e(p.nameAr) + '</span>' : '') + '</div>' +
@@ -363,7 +370,8 @@
       '<p class="muted">Visitors\' WhatsApp messages end with a line starting <code>#LB1|</code>. Select the chat messages in WhatsApp (or export the chat), paste here and import. Pasting the same messages twice adds nothing.</p>' +
       '<form class="card" id="paste"><textarea name="text" rows="5" placeholder="Paste WhatsApp messages here"></textarea>' +
       '<div class="row" style="margin-top:8px"><button>Import messages</button>' +
-      (ob ? '<button type="button" class="ghost" id="ob">Import ' + ob + ' message(s) sent from this device (demo)</button>' : '') + '</div></form>' +
+      '<button type="button" class="ghost" id="ob">Import messages sent from this device (' + ob + ')</button></div>' +
+      '<p class="muted small" style="margin:8px 0 0">Trying it out? Save a producer or send a test order from this phone, then press the button above: it imports the same messages the hub would get on WhatsApp.</p></form>' +
       assistHTML('orderAI', 'Message without a code?', 'Customers often just write "2 kg dates to Al Ain please", in Arabic or English. Paste it here: Salla drafts the order and a reply. You check both before anything is saved or sent.',
         { button: 'Draft the order', placeholder: 'e.g. السلام عليكم، أبي ٢ كيلو تمر خلاص ودبس، التوصيل العين. فاطمة ٠٥٠١٢٣٤٥٦٧' }) +
       '<form class="card" id="quick"><h2 style="margin-top:0">Quick add at the stall</h2><p class="muted small">For visitors who would rather not scan: the stall helper adds them here.</p><div class="grid">' +
@@ -483,7 +491,11 @@
     var f = document.getElementById('paste');
     f.onsubmit = function (ev) { ev.preventDefault(); doImport(form(f).text); };
     var ob = document.getElementById('ob');
-    if (ob) ob.onclick = function () { doImport(get('lb.outbox', []).join('\n')); put('lb.outbox', []); };
+    ob.onclick = function () {
+      var sent = get('lb.outbox', []);
+      if (!sent.length) { flash('Nothing sent from this device yet. Save a producer or send a test order first, then come back here.', true); return render(); }
+      doImport(sent.join('\n')); put('lb.outbox', []);
+    };
     var q = document.getElementById('quick');
     q.onsubmit = function (ev) {
       ev.preventDefault();
@@ -565,7 +577,8 @@
     }).join('');
     var src = {};
     hub.connections.forEach(function (c) { src[c.source] = (src[c.source] || 0) + 1; });
-    return setupNote() + demoNote() + emptyNote() + '<div class="row between"><h1>Pilot results</h1><a class="btn" href="#/report">Evidence report for judges →</a></div>' +
+    return setupNote() + demoNote() + emptyNote() + flashHTML() + '<div class="row between"><h1>Results</h1><div class="row"><button type="button" class="ghost" id="demoBtn">Load demo orders</button><a class="btn" href="#/report">Evidence report →</a></div></div>' +
+      '<p class="muted small">Demo orders are invented customers and orders for the producers on this device, labelled as demo on every screen. They replace the hub data on this device.</p>' +
       '<p class="muted">A <b>repeat order</b> is an order from a visitor we met at a stall, placed from home at least a day after that visit. Sales exclude delivery fees. Every number comes from imported WhatsApp messages, so each one traces back to a real chat.</p>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + m.connected + '</b><span>visitors connected at stalls</span></div>' +
@@ -580,6 +593,13 @@
       '<div class="card"><h2 style="margin-top:0">By producer</h2><table><tr><th>Producer</th><th class="num">Connected</th><th class="num">Repeat customers</th><th class="num">Repeat orders</th><th class="num">Repeat sales</th></tr>' + (rows || '<tr><td colspan="5" class="muted">No data yet.</td></tr>') + '</table></div>' +
       '<div class="card"><h2 style="margin-top:0">Where connections came from</h2>' + (Object.keys(src).map(function (k) { return '<span class="pill st-confirmed">' + e(k) + ': ' + src[k] + '</span> '; }).join('') || '<span class="muted">No data yet.</span>') +
       '<h2>Where repeat orders went</h2>' + (Object.keys(m.emirates).map(function (k) { return '<span class="pill st-delivered">' + e(C.EMIRATES[k] || k) + ': ' + m.emirates[k] + '</span> '; }).join('') || '<span class="muted">No repeat orders yet.</span>') + '</div>';
+  };
+  routes.results.bind = function () {
+    document.getElementById('demoBtn').onclick = function () {
+      if ((hub.orders.length || hub.connections.length) && !hub.demo && !confirm('Replace the hub data on this device with demo orders?')) return;
+      if (!CAT.producers.length) { flash('Add a producer in Setup first: demo orders are made up for your producers.', true); return render(); }
+      var keep = hub.tests; hub = demoHub(); hub.tests = keep; saveHub(); flash('Demo orders loaded. They are invented and labelled as demo.'); render();
+    };
   };
   function dayChart(days) {
     if (!days.length) return '<span class="muted">No activity yet.</span>';
@@ -780,7 +800,9 @@
     f.onsubmit = function (ev) {
       ev.preventDefault();
       var o = form(f), isNew = code === 'new';
+      var old = isNew ? null : C.producer(CAT, code);
       var p = { code: isNew ? nextCode() : code };
+      if (old && old.example) p.example = true;
       ['name', 'nameAr', 'category', 'categoryAr', 'village', 'villageAr', 'story', 'storyAr'].forEach(function (k) { var v = String(o[k] || '').trim(); if (v) p[k] = v; });
       var ph = C.normPhone(o.whatsapp);
       if (ph) p.whatsapp = ph;
@@ -810,7 +832,7 @@
       p.products = products;
       if (isNew) CAT.producers.push(p);
       else CAT.producers[CAT.producers.findIndex(function (q) { return q.code === code; })] = p;
-      saveCat();
+      useCat(CAT); saveCat();
       flash((isNew ? 'Added ' : 'Saved ') + p.name + ' with ' + products.length + ' product(s).');
       location.hash = '#/setup';
     };
@@ -1002,7 +1024,17 @@
     view.setAttribute('lang', rtl ? 'ar' : 'en');
     document.querySelectorAll('nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + name); });
     window.scrollTo(0, 0);
+    document.dispatchEvent(new Event('liwa:render'));
   }
+  // what the guided tour needs from the app
+  window.Liwa = {
+    render: render,
+    lang: function () { return me.lang; },
+    setLang: function (l) { me.lang = l; saveMe(); render(); },
+    firstProducer: function () { var p = CAT.producers.find(function (x) { return x.products.some(function (y) { return C.canShip(y, daysToRun()); }); }) || CAT.producers[0]; return p ? p.code : ''; },
+    hasProducer: function (code) { return !!C.producer(CAT, code); },
+    hub: function () { return '+' + C.normPhone(S.hubWhatsApp); }
+  };
   window.addEventListener('hashchange', render);
   render();
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js');
