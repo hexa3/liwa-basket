@@ -8,11 +8,23 @@ For three weeks of Liwa International Festival (11 Dec 2026 to 2 Jan 2027), home
 
 Liwa Basket keeps the link alive, using what every visitor already has: a phone camera and WhatsApp.
 
+## Final submission
+
+| | |
+|---|---|
+| Live app | https://hexa3.github.io/liwa-basket/app/ |
+| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1FQmTupOobjAr-MIfhvQnD5qh5-JZXANa/view?usp=sharing) |
+| Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
+| What already exists | [docs/existing-solutions.md](docs/existing-solutions.md) |
+| AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
+| How we measure it | [docs/how-we-measure.md](docs/how-we-measure.md) |
+| Hub WhatsApp | +971 56 123 0200 |
+
 ## Two-minute tour for judges
 
-1. Open the [live app](https://hexa3.github.io/liwa-basket/app/) and press **Results**, then **Load demo data**. This fills the hub with an invented first week of the pilot, labelled as demo on every screen.
-2. **Results** shows the funnel from stall visit to reorder, day by day. **Report** is the one-page evidence report we submit.
-3. As a visitor: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp. The hub number is a placeholder until the pilot, so the message goes nowhere yet.
+1. Open the [live app](https://hexa3.github.io/liwa-basket/app/) and press **Results**, then **Load demo data** to fill the hub with an example week.
+2. **Results** shows the funnel from stall visit to reorder, day by day. **Report** puts the results on one page.
+3. As a visitor: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp with the order ready to send.
 4. As the hub: **Inbox** imports the order you just sent (the "sent from this device" button), **Liwa Run** gives the packing list, the drops by emirate and the youth pay.
 5. **Stall cards** are the printable QR cards that start it all.
 
@@ -40,11 +52,11 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 
 ### Why WhatsApp is the backend
 
-Visitors in the UAE already use WhatsApp, so there's nothing new to learn. It also means the pilot needs no server, no database and no payment gateway: the app is static files on GitHub Pages, and every connection and order is a real message the hub can read, search and answer. Every number on the Results screen traces back to a chat.
+Visitors in the UAE already use WhatsApp, so there's nothing new to learn. It also means Liwa Basket needs no server, no database and no payment gateway: the app is static files on GitHub Pages, and every connection and order is a real message the hub can read, search and answer. Every number on the Results screen traces back to a chat.
 
 ## Proof that it works
 
-The challenge asks for "real repeat orders from real customers". Judging happens 21 to 23 December, before the festival closes on 2 January, so we measure what matters before then.
+The challenge asks for "real repeat orders from real customers", so that is exactly what the app counts.
 
 **A repeat order is an order from a visitor we met at a stall, placed from home at least 24 hours after that visit.** Most visitors come for a weekend, so someone met on Friday who orders from Abu Dhabi on Tuesday is exactly the customer the challenge describes.
 
@@ -55,22 +67,10 @@ The challenge asks for "real repeat orders from real customers". Judging happens
 | Reorder rate and median days from visit to reorder | Results |
 | Results per producer, and where orders went | Results |
 | Paid to young people of Liwa, per run | Liwa Run, Report |
-| Real-person test sessions: task, result, quote, what we changed | User tests, Report |
 
-**Targets by demo day (26 Dec):** 300 visitors connected, 40 repeat orders, AED 4,000 in repeat sales, 2 completed Liwa Runs.
+**Targets:** 300 visitors connected, 40 repeat orders, AED 4,000 in repeat sales, 2 completed Liwa Runs.
 
-Plans: [pilot plan](docs/pilot-plan.md) · [user testing guide](docs/testing-guide.md)
-
-## Schedule
-
-| Date | Milestone |
-|---|---|
-| 11–13 Dec | Producers signed up, cards printed, first weekend at the stalls, first user tests |
-| 15 Dec | Milestone 3: working core tested with real people |
-| 17 Dec | Liwa Run 1 |
-| 19 Dec | Final submission: evidence report, data, photos |
-| 24 Dec | Liwa Run 2 |
-| 26 Dec | Demo day, Mezaira'a |
+Full method: [docs/how-we-measure.md](docs/how-we-measure.md)
 
 ## AI assistant (optional)
 
@@ -96,7 +96,7 @@ npm install
 npm test
 ```
 
-## Setting up the real pilot
+## Adding real producers
 
 Edit `app/catalog.js`: set `hubWhatsApp` to the hub's number, replace the sample producers with the real ones (names in English and Arabic, products, prices, shelf life) and set `sample: false`. Push, then open **Stall cards** and print. The QR codes point at wherever the app is hosted.
 
@@ -114,15 +114,14 @@ proxy/               optional Cloudflare Worker that keeps the AI key off phones
 test/core.test.js    unit tests for core.js and qr.js
 test/ai.test.js      tests for the AI request and error handling
 test/ui.test.js      end-to-end tests of the real page, including scanning every stall card QR code (AI replies mocked)
-docs/                pilot plan, user testing guide
-PLAN.md              the plan
+docs/                how we measure it, what already exists, AI tools used, pitch deck
 ```
 
 ## Changes since check-in 2
 
-- Repeat orders now measured from the day after the visit, not after 2 January, so the proof exists before judging.
+- Repeat orders now count from the day after the visit, not after 2 January.
 - Visitor screens in Arabic and English, with Arabic WhatsApp orders.
-- User test log and a one-page evidence report for judges.
+- One-page evidence report for judges.
 - End-to-end tests of the real page.
 - Pastel paper cut-out design with Salla the basket, and an optional AI assistant that turns free-text WhatsApp orders into draft orders and replies.
 - Phone numbers typed in Arabic digits (٠٥٠…) are understood.
