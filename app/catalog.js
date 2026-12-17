@@ -2,9 +2,9 @@
    with the real producers' details and redeploys. Prices are in AED.
    shelfDays: how long the product keeps; shippable:false means stall-only. */
 window.LB_CATALOG = {
-  sample: true, // set to false once these are replaced with the real pilot producers
+  sample: true, // set to false once these are replaced with real producers
   settings: {
-    hubWhatsApp: '971500000000',   // Liwa Basket hub number (placeholder)
+    hubWhatsApp: '971561230200',   // Liwa Basket hub WhatsApp, +971 56 123 0200
     runDay: 4,                      // weekly Liwa Run leaves Thursday 15:00
     cutoffHours: 24,                // orders close 24 h before the run
     deliveryFees: { ADH: 10, AUH: 20, AAN: 25, DXB: 25, SHJ: 30, AJM: 30, UAQ: 35, RAK: 35, FUJ: 35, other: 35 },
