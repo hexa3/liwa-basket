@@ -411,7 +411,7 @@ test('the demo: sample producers and a sample week, one calm demo bar, nothing u
 
 test('a producer sets up their shop, sends it to the team, prints their stall card; the team adds it in one tap', { skip }, () => {
   const USERP = { sub: 'prod-77', name: 'Umm Ali', given: 'Umm Ali', email: 'ummali@example.com' };
-  const p = boot(null, null, { shipped: true, session: { mode: 'google', role: 'producer', user: USERP } });
+  const p = boot(null, null, { shipped: true, hash: '#/shop', session: { mode: 'google', role: 'producer', user: USERP } });   // from the My shop tab
   assert.strictEqual(p.$('body').getAttribute('data-role'), 'producer', 'the producer tabs show (style.css hides the rest)');
   assert.ok(p.$('#pedit'), 'first time: set up your shop');
   assert.match(p.$('h1').textContent, /Set up your shop/);

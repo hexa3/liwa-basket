@@ -846,7 +846,9 @@
       useCat(CAT); saveCat();
       flash(opt.self ? (isNew ? L('Your shop is ready. Send it to the Liwa Basket team so customers can find you.') : L('Your shop is saved.')) :
         isNew ? L('Added {name} with {n} product(s).', { name: p.name, n: products.length }) : L('Saved {name} with {n} product(s).', { name: p.name, n: products.length }));
-      location.hash = opt.done || '#/setup';
+      // a new producer is already on #/shop, where the editor showed, so moving there would not redraw
+      var to = opt.done || '#/setup';
+      if (location.hash === to) render(); else location.hash = to;
     };
   }
   routes.setup.bind = function (code) {
