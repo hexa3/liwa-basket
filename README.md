@@ -13,7 +13,7 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 | | |
 |---|---|
 | Live app | https://hexa3.github.io/liwa-basket/app/ |
-| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1FQmTupOobjAr-MIfhvQnD5qh5-JZXANa/view?usp=sharing) |
+| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) |
 | Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
 | What already exists | [docs/existing-solutions.md](docs/existing-solutions.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
