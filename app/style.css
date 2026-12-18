@@ -490,3 +490,5 @@ body[data-role=customer] nav a:not([data-role~=customer]),
 body[data-role=producer] nav a:not([data-role~=producer]),
 body[data-role=team] nav a:not([data-role~=team]) { display: none; }
 header.top #acct { margin: 6px 0 0; }
+.gate button.gate-demo { font-size: 20px; padding: 14px 18px 12px; margin-top: 6px; }
+.gate-why { color: var(--muted); font-size: 15px; margin: 0 auto 10px; max-width: 340px; }

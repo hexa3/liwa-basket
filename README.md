@@ -36,7 +36,7 @@ On 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking fo
 
 ## Two-minute tour for judges
 
-1. Open the [live app](https://hexa3.github.io/liwa-basket/app/). It asks whether you are a **customer** or a **producer** (the hub team has its own link), then **Sign in with Google** or **Try the demo**. The demo fills every screen with sample producers and a sample week, with a "Demo mode" bar at the top. A short guided tour for your role opens next; **Take the tour** at the bottom replays it.
+1. Open the [live app](https://hexa3.github.io/liwa-basket/app/), pick **I'm a customer** (or **I'm a producer**), then press **Try the demo**, the big button. Every screen fills with sample producers and a sample week, a "Demo mode" bar sits at the top, and a short guided tour for your role opens (**Take the tour** at the bottom replays it; **Switch role** at the top tries the other roles). **Continue with Google** is for real customers and producers: no real producers have joined yet, so it shows an empty list.
 2. As a customer: **Producers → pick one → عربي** to switch to Arabic. Save it, then **Order** and watch the total update. Sending opens WhatsApp to the hub, +971 56 123 0200, with the order ready to send.
 3. As a producer: **My shop** (your products and prices; a new producer sends it to the team on WhatsApp in one tap), **Stall card** (your printable QR card) and **My orders**.
 4. As the team (**Switch role**): **Inbox → Import messages sent from this device** brings in the order you just sent; **Confirm** it, and **Liwa Run** gives the packing list, the drops by emirate and the youth pay. **Results** and **Report** show the funnel from stall visit to reorder.

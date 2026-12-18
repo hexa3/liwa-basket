@@ -128,10 +128,11 @@
         '<button type="button" class="linkish" data-role="team">' + esc(aw('team')) + ' →</button>';
     } else {
       var why = APP === 'liwa' ? aw('why')[pendingRole || 'customer'] : aw('why');
-      h += '<h1 id="gateTitle">' + esc(aw('brand')) + '</h1><p class="gate-sub">' + esc(why) + '</p>' +
-        '<div id="gbtn" class="gbtn"></div><p class="gate-msg" role="status"></p>' +
+      // the demo comes first: it is what a first-time visitor (or a judge) wants to see
+      h += '<h1 id="gateTitle">' + esc(aw('brand')) + '</h1><p class="gate-sub">' + esc(aw('sub')) + '</p>' +
+        '<button type="button" class="wide gate-demo" id="tryDemo">' + w('demo') + '</button><p class="small muted">' + w('demoSub') + '</p>' +
         '<div class="gate-or"><span>' + w('or') + '</span></div>' +
-        '<button type="button" class="ghost wide" id="tryDemo">' + w('demo') + '</button><p class="small muted">' + w('demoSub') + '</p>' +
+        '<p class="gate-why">' + esc(why) + '</p><div id="gbtn" class="gbtn"></div><p class="gate-msg" role="status"></p>' +
         (APP === 'liwa' && !session ? '<button type="button" class="linkish" id="gateBack">← ' + w('back') + '</button>' : '') +
         '<p class="small muted gate-legal"><a href="privacy.html">' + w('privacy') + '</a></p>';
     }
@@ -183,6 +184,8 @@
           (APP === 'liwa' ? '<button type="button" class="ghost small" data-acct="role">' + w('switchRole') + '</button>' : '') + '<button type="button" class="ghost small" data-acct="out">' + w('signOut') + '</button>';
       slot.querySelectorAll('[data-acct]').forEach(function (b) { b.onclick = function () { if (b.getAttribute('data-acct') === 'role') Account.switchRole(); else Account.signOut(); }; });
     }
+    // "Try the demo" links on screens that are still empty for someone who signed in
+    document.querySelectorAll('[data-demo]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); Account.startDemo(Account.role()); }; });
     var bar = document.getElementById('demoBar');
     if (Account.isDemo()) {
       if (!bar) { bar = document.createElement('div'); bar.id = 'demoBar'; bar.className = 'demo-bar noprint'; document.body.insertBefore(bar, document.body.firstChild); }

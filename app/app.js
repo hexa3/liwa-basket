@@ -78,7 +78,8 @@
     var miss = [];
     if (!CAT.producers.length) miss.push('add your producers and their products');
     if (C.normPhone(S.hubWhatsApp).length < 11) miss.push('set the hub WhatsApp number that orders go to');
-    return miss.length ? '<div class="note">To get started, <a href="#/setup">open Setup</a> and ' + miss.join(', then ') + '.</div>' : '';
+    return miss.length ? '<div class="note">To get started, <a href="#/setup">open Setup</a> and ' + miss.join(', then ') + '.' +
+      (CAT.producers.length ? '' : ' Just looking around? <a href="#" data-demo>Try the demo</a> with sample producers and a sample week.') + '</div>' : '';
   }
   function demoNote() { return ''; }
   // ---------- cartoons and the AI assistant ----------
@@ -139,6 +140,7 @@
       consent: 'I agree to get order updates and a message when new season products arrive.',
       saveSend: 'Save and send on WhatsApp', freeOver: 'Free delivery over',
       savedFlash: 'Saved. WhatsApp opens with a short message: press send so the team has your number.',
+      justLooking: 'Just looking around? <a href="#" data-demo>Try the demo</a> with sample producers.',
       myProducers: 'My Liwa producers', noProducers: 'No producers are listed yet. When you meet a Liwa Basket producer at the festival, scan the QR card on their stall and their page opens here.',
       orderAgain: 'Order again', noneSaved: 'No producers saved yet. Scan the QR code at a stall, or <a href="#/home">browse producers</a>.',
       myOrders: 'My orders', ref: 'Ref', producer: 'Producer', total: 'Total', sentCol: 'Sent',
@@ -158,6 +160,7 @@
       consent: 'أوافق على استلام تحديثات الطلب ورسالة عند وصول منتجات الموسم الجديد.',
       saveSend: 'احفظ وأرسل على واتساب', freeOver: 'التوصيل مجاني فوق',
       savedFlash: 'تم الحفظ. بيفتح واتساب برسالة قصيرة: اضغط إرسال حتى يوصل رقمك للفريق.',
+      justLooking: 'تبي تتفرّج بس؟ <a href="#" data-demo>جرّب النسخة التجريبية</a> مع منتجين نموذجيين.',
       myProducers: 'منتجاتي من ليوا', noProducers: 'ما في منتجين في القائمة بعد. إذا قابلت منتجًا من سلة ليوا في المهرجان، امسح بطاقة QR على بسطته وتفتح صفحته هنا.',
       orderAgain: 'اطلب مرة ثانية', noneSaved: 'ما حفظت أي منتج بعد. امسح رمز QR في البسطة، أو <a href="#/home">تصفّح المنتجين</a>.',
       myOrders: 'طلباتي', ref: 'الرقم', producer: 'المنتج', total: 'المجموع', sentCol: 'أُرسل',
@@ -201,7 +204,7 @@
       '<section class="hero"><div class="hero-toons">' + TOON.basket() + TOON.date() + '</div><div class="ar">سلة ليوا</div><h1>Liwa Basket</h1><p>' + T('heroText') + '</p></section>' +
       '<h2>' + T('producers') + '</h2>' + (CAT.producers.length ? '<div class="plist">' + CAT.producers.map(function (p) {
         return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(pmeta(p)) + '</span></a>';
-      }).join('') + '</div>' : '<div class="card muted">' + T('noProducers') + '</div>') +
+      }).join('') + '</div>' : '<div class="card muted">' + T('noProducers') + '<p style="margin-bottom:0">' + T('justLooking') + '</p></div>') +
       '<p class="muted small">' + runLine() + T('payOnDelivery') + '</p>';
   };
   routes.home.bind = bindLang;
@@ -764,7 +767,7 @@
         (o.ph ? ' placeholder="' + e(o.ph) + '"' : '') + ' value="' + e(p[k]) + '"></label>';
     }
     return '<p class="noprint"><a href="' + back + '">← ' + (opt.self ? 'My shop' : 'Setup') + '</a></p><h1>' + (opt.self ? (isNew ? 'Set up your shop' : 'Edit your shop') : isNew ? 'New producer' : 'Edit ' + e(p.name)) + '</h1>' +
-      (opt.self && isNew ? '<p class="muted">Your name, what you sell and your prices. Customers see this page when they scan the QR card on your stall.</p>' : '') +
+      (opt.self && isNew ? '<p class="muted">Your name, what you sell and your prices. Customers see this page when they scan the QR card on your stall. Just looking around? <a href="#" data-demo>Try the demo</a> to see a finished shop.</p>' : '') +
       '<form id="pedit"><div class="card"><div class="grid">' +
       fld('name', opt.self ? 'Shop name' : 'Name', { req: true, ph: 'e.g. Umm Saeed Honey' }) + fld('nameAr', 'Name in Arabic (optional)', { ar: true }) +
       fld('category', 'What they sell', { ph: 'e.g. Honey' }) + fld('categoryAr', 'What they sell, in Arabic (optional)', { ar: true }) +

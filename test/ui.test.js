@@ -289,6 +289,7 @@ test('first visit asks customer or producer, then Google sign-in or the demo', {
   assert.ok(b.$('#gbtn'), 'then sign in with Google');
   assert.match(b.$('#gate').textContent, /Sign in to set up your shop/);
   assert.match(b.$('#gate').textContent, /Try the demo/);
+  assert.ok(b.$('#tryDemo').compareDocumentPosition(b.$('#gbtn')) & 4, 'Try the demo comes first, above Google sign-in');
   b.$('#gateBack').click();
   assert.match(b.$('#gate').textContent, /Who are you\?/);
   b.$('#gateLang').click();
@@ -321,6 +322,7 @@ test('signed in, a customer sees only real producers, and an honest empty list b
   assert.strictEqual($('body').getAttribute('data-role'), 'customer');
   assert.strictEqual($$('.pcard').length, 0, 'no sample producers for a signed-in customer');
   assert.match($('#view').textContent, /No producers are listed yet/);
+  assert.ok($('#view [data-demo]'), 'an empty list offers the demo');
   assert.doesNotMatch($('#view').textContent, CLEAN);
   go('#/report');
   assert.match($('.report').textContent, /The pilot has not started yet/);
