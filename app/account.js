@@ -44,6 +44,13 @@
   function write(s) { if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); }
   var session = read();
   if (session && session.mode !== 'demo' && session.mode !== 'google') session = null;
+  // QR codes printed from the demo carry ?demo, so a phone that scans one opens the demo too
+  // (a Liwa visitor as a customer). Someone already signed in stays signed in.
+  var demoLink = /[?&]demo(=|&|$)/.test(location.search);
+  if (demoLink) {
+    if (!session) { session = { mode: 'demo', role: APP === 'liwa' ? 'customer' : null, at: Date.now() }; write(session); }
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* old browsers keep the query */ }
+  }
   var host = { lang: function () { return 'en'; }, setLang: function () {}, deepLink: function () { return false; } };
   var gate = null, step = 'role', pendingRole = null, gsiState = 'idle';
 
@@ -67,6 +74,9 @@
     // real records under the usual key, demo records under their own
     key: function (base) { return Account.isDemo() ? base + '.demo' : base; },
     get gateOpen() { return !!gate; },
+    demoLink: demoLink,
+    // the start of every link and QR code the app makes; demo ones open the demo
+    linkBase: function () { return location.href.split('#')[0].split('?')[0] + (Account.isDemo() ? '?demo' : ''); },
     reload: function () { location.reload(); },
     mount: mount,
     openGate: function (s) { step = s || first(); show(); },

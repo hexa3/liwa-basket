@@ -488,4 +488,21 @@ test('every demo stall card QR code scans to its producer page', { skip }, () =>
     assert.ok(r, 'card ' + i + ' did not decode');
     assert.match(r.data, new RegExp('#/p/P0' + (i + 1) + '\\?src=stall$'));
   });
+
+  // the card carries ?demo, so a visitor's phone (no sign-in) opens the producer in the demo, as a customer
+  const svg = cards[1].querySelector('.qr svg'), n = +svg.getAttribute('viewBox').split(' ')[2], N = n * 4, data = new Uint8ClampedArray(N * N * 4).fill(255);
+  for (const m of svg.querySelector('path').getAttribute('d').matchAll(/M(\d+) (\d+)/g)) for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 4; dx++) { const p = ((+m[2] * 4 + dy) * N + +m[1] * 4 + dx) * 4; data[p] = data[p + 1] = data[p + 2] = 0; }
+  const url = jsQR(data, N, N).data;
+  assert.match(url, /index\.html\?demo#\/p\/P02\?src=stall$/);
+  const phone = boot(null, null, { shipped: true, session: null, hash: url.split('index.html')[1] });
+  assert.ok(!phone.$('#gate'), 'no sign-in screen for a stall-card scan');
+  const sess = JSON.parse(phone.w.localStorage.getItem('lb.session'));
+  assert.deepStrictEqual([sess.mode, sess.role], ['demo', 'customer']);
+  assert.strictEqual(phone.w.location.search, '');
+  assert.ok(phone.$('#demoBar'));
+  assert.doesNotMatch(phone.$('#view').textContent, /not found/);
+  assert.ok(phone.$('#view h1'), 'the producer page opens');
+  const real = boot(null, null, { shipped: true, role: 'customer', hash: url.split('index.html')[1] });
+  assert.match(real.$('#view').textContent, /printed from the demo/);
+  assert.deepStrictEqual([...phone.errors, ...real.errors], []);
 });

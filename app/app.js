@@ -69,7 +69,7 @@
       return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + C.EMIRATES[k] + '</option>';
     }).join('');
   }
-  function baseUrl() { return location.href.split('#')[0]; }
+  function baseUrl() { return ACC.linkBase(); }
   function producerUrl(code, src) { return baseUrl() + '#/p/' + code + (src ? '?src=' + src : ''); }
   // the demo bar at the top of every screen says when producers and orders are sample data
   function sampleNote() { return ''; }
@@ -133,7 +133,7 @@
     en: {
       heroText: 'Loved something at the Liwa festival? Order it again from home. Liwa producers, packed by young people in Liwa, delivered weekly to your door.',
       producers: 'Producers', nextRun: 'Next delivery leaves Liwa', payOnDelivery: 'Pay on delivery.',
-      notFound: 'Producer not found.', stallOnly: 'stall only',
+      notFound: 'Producer not found.', fromDemo: 'This card was printed from the demo. <a href="#" data-demo>Try the demo</a> to see this producer.', stallOnly: 'stall only',
       savedTitle: 'Saved.', savedText: 'You can order again any time from <a href="#/me">My producers</a>. Add this page to your home screen to find it fast.',
       orderNow: 'Order now', keepInTouch: 'Keep in touch with', whySend: 'We send your details to the Liwa Basket team on WhatsApp so they can deliver your reorders. Nothing else.',
       yourName: 'Your name', whatsapp: 'WhatsApp number', deliverTo: 'Deliver to',
@@ -153,7 +153,7 @@
     ar: {
       heroText: 'أعجبك منتج في مهرجان ليوا؟ اطلبه مرة ثانية من بيتك. منتجات أهل ليوا، يجهّزها شباب ليوا، وتوصلك كل أسبوع.',
       producers: 'المنتجون', nextRun: 'التوصيلة الجاية تطلع من ليوا', payOnDelivery: 'الدفع عند الاستلام.',
-      notFound: 'المنتج غير موجود.', stallOnly: 'في البسطة فقط',
+      notFound: 'المنتج غير موجود.', fromDemo: 'هذي البطاقة مطبوعة من النسخة التجريبية. <a href="#" data-demo>جرّب النسخة التجريبية</a> حتى تشوف هذا المنتج.', stallOnly: 'في البسطة فقط',
       savedTitle: 'تم الحفظ.', savedText: 'تقدر تطلب مرة ثانية في أي وقت من <a href="#/me">منتجاتي</a>. أضف الصفحة إلى الشاشة الرئيسية حتى تلقاها بسرعة.',
       orderNow: 'اطلب الآن', keepInTouch: 'خلك على تواصل مع', whySend: 'نرسل بياناتك لفريق سلة ليوا على واتساب حتى يوصّلون طلباتك. ولا شيء غير ذلك.',
       yourName: 'اسمك', whatsapp: 'رقم الواتساب', deliverTo: 'التوصيل إلى',
@@ -211,7 +211,7 @@
 
   routes.p = function (code, q) {
     var p = C.producer(CAT, code);
-    if (!p) return '<p>' + T('notFound') + '</p>';
+    if (!p) return '<p>' + T('notFound') + (ACC.demoLink && !DEMO ? ' ' + T('fromDemo') : '') + '</p>';
     var saved = me.saved.indexOf(code) >= 0, days = daysToRun();
     var items = p.products.map(function (x) {
       return '<li><span>' + e(prname(x)) + ' <bdi class="muted">' + e(x.unit) + '</bdi>' + (C.canShip(x, days) ? '' : ' <span class="tagx">' + T('stallOnly') + '</span>') + '</span><b>' + vaed(x.price) + '</b></li>';
@@ -265,7 +265,7 @@
 
   routes.order = function (code) {
     var p = C.producer(CAT, code);
-    if (!p) return '<p>' + T('notFound') + '</p>';
+    if (!p) return '<p>' + T('notFound') + (ACC.demoLink && !DEMO ? ' ' + T('fromDemo') : '') + '</p>';
     var days = daysToRun();
     var rows = p.products.filter(function (x) { return C.canShip(x, days); }).map(function (x) {
       return '<tr><td>' + e(prname(x)) + '<br><bdi class="muted small">' + e(x.unit) + '</bdi></td><td class="num">' + vaed(x.price) +
