@@ -227,7 +227,6 @@ nav .sep { align-self: center; font: 700 12px var(--display); text-transform: up
 label.chk { display: flex; gap: 8px; align-items: flex-start; color: var(--ink); font-weight: 600; }
 button.wide { display: block; width: 100%; font-size: 20px; padding: 14px 20px 12px; background: #3fae72; box-shadow: 0 5px 0 #2c8655; margin-top: 6px; }
 button.wide:active { box-shadow: 0 1px 0 #2c8655; }
-.langbtn { margin-inline-start: auto; }
 .row.between { justify-content: space-between; }
 .row.big { font: 800 24px var(--display); border-top: 2px dashed var(--line); margin-top: 8px; padding-top: 8px; }
 .total { font-weight: 700; }
@@ -489,6 +488,12 @@ body.gated { overflow: hidden; }
 body[data-role=customer] nav a:not([data-role~=customer]),
 body[data-role=producer] nav a:not([data-role~=producer]),
 body[data-role=team] nav a:not([data-role~=team]) { display: none; }
-header.top #acct { margin: 6px 0 0; }
+/* header tools, as in Athar: language + tour + account, top right */
+.brand .home { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; position: relative; z-index: 3; }
+.tools button { padding: 6px 14px 4px; }
+#langBtn:lang(ar) { font-family: var(--arabic); font-size: 15px; }
+#langBtn[hidden] { display: none; }
+@media (max-width: 640px) { .tools { margin-inline-start: 0; flex-basis: 100%; order: 3; } }
 .gate button.gate-demo { font-size: 20px; padding: 14px 18px 12px; margin-top: 6px; }
 .gate-why { color: var(--muted); font-size: 15px; margin: 0 auto 10px; max-width: 340px; }

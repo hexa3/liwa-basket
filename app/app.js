@@ -185,9 +185,9 @@
   function vEmirates(sel) {
     return Object.keys(C.EMIRATES).map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + emName(k) + '</option>'; }).join('');
   }
-  function langBtn() { return '<button type="button" class="ghost small langbtn" id="lang">' + T('toggle') + '</button>'; }
+  // the header's language button: shown on the customer screens, which come in English and Arabic
   function bindLang() {
-    var b = document.getElementById('lang');
+    var b = document.getElementById('langBtn');
     if (b) b.onclick = function () { me.lang = ar() ? 'en' : 'ar'; saveMe(); render(); };
   }
   function prodHead(p) {
@@ -200,7 +200,7 @@
   // ---------- visitor screens ----------
   var routes = {};
   routes.home = function () {
-    return sampleNote() + '<div class="row between">' + langBtn() + '</div>' +
+    return sampleNote() +
       '<section class="hero"><div class="hero-toons">' + TOON.basket() + TOON.date() + '</div><div class="ar">سلة ليوا</div><h1>Liwa Basket</h1><p>' + T('heroText') + '</p></section>' +
       '<h2>' + T('producers') + '</h2>' + (CAT.producers.length ? '<div class="plist">' + CAT.producers.map(function (p) {
         return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(pmeta(p)) + '</span></a>';
@@ -227,7 +227,7 @@
         '<label class="chk"><input type="checkbox" name="consent" required> ' + T('consent') + '</label>' +
         '<input type="hidden" name="src" value="' + e(q.src || 'link') + '">' +
         '<button class="wide">' + T('saveSend') + '</button></form>';
-    return flashHTML() + sampleNote() + '<div class="row between">' + langBtn() + '</div>' + prodHead(p) + (p.story || p.storyAr ? '<p>' + e(pfield(p, 'story')) + '</p>' : '') + body +
+    return flashHTML() + sampleNote() + prodHead(p) + (p.story || p.storyAr ? '<p>' + e(pfield(p, 'story')) + '</p>' : '') + body +
       '<div class="card"><ul class="prods">' + items + '</ul><p class="muted small">' + runLine() + T('freeOver') + ' ' + vaed(S.freeDeliveryOver) + '.</p></div>';
   };
   routes.p.bind = function (code) {
@@ -257,7 +257,7 @@
       var p = C.producer(CAT, s.producer);
       return '<tr><td dir="ltr">' + e(s.ref) + '</td><td>' + e(p ? pname(p) : s.producer) + '</td><td class="num">' + vaed(s.total) + '</td><td>' + vdate(s.at) + '</td></tr>';
     }).join('');
-    return sampleNote() + '<div class="row between"><h1>' + T('myProducers') + '</h1>' + langBtn() + '</div>' +
+    return sampleNote() + '<h1>' + T('myProducers') + '</h1>' +
       (list ? '<div class="plist">' + list + '</div>' : '<div class="card muted">' + T('noneSaved') + '</div>') +
       (sent ? '<h2>' + T('myOrders') + '</h2><div class="card"><table><tr><th>' + T('ref') + '</th><th>' + T('producer') + '</th><th class="num">' + T('total') + '</th><th>' + T('sentCol') + '</th></tr>' + sent + '</table></div>' : '');
   };
@@ -273,7 +273,7 @@
         '<input class="qty" name="q_' + x.id + '" type="number" min="0" max="50" value="0" inputmode="numeric">' +
         '<button type="button" class="small ghost" data-step="1" data-for="q_' + x.id + '">+</button></div></td></tr>';
     }).join('');
-    return flashHTML() + sampleNote() + '<div class="row between">' + langBtn() + '</div>' + prodHead(p) +
+    return flashHTML() + sampleNote() + prodHead(p) +
       '<form id="ord"><div class="card"><table><tr><th>' + T('product') + '</th><th class="num">' + T('price') + '</th><th class="num">' + T('qty') + '</th></tr>' + rows + '</table></div>' +
       '<div class="card"><div class="grid"><label>' + T('name') + '<input name="name" required autocomplete="name" value="' + e(me.name) + '"></label>' +
       '<label>' + T('whatsapp') + '<input name="phone" type="tel" required autocomplete="tel" value="' + e(me.phone) + '" dir="ltr"></label>' +
@@ -1102,7 +1102,13 @@
     view.setAttribute('dir', rtl ? 'rtl' : 'ltr');
     view.setAttribute('lang', rtl ? 'ar' : 'en');
     document.querySelectorAll('nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + name); });
-    document.querySelector('.brand').setAttribute('href', '#/' + (HOME[ACC.role()] || 'home'));
+    document.querySelector('.brand .home').setAttribute('href', '#/' + (HOME[ACC.role()] || 'home'));
+    // header tools: the language button only where the screen has Arabic; the tour button speaks the screen's language
+    var lb = document.getElementById('langBtn');
+    lb.hidden = team; lb.textContent = T('toggle'); lb.setAttribute('lang', rtl ? 'en' : 'ar'); bindLang();
+    document.getElementById('tourWord').textContent = rtl ? 'جولة' : 'Tour';
+    document.getElementById('tourQ').textContent = rtl ? '؟' : '?';
+    document.getElementById('tourBtn').title = rtl ? 'جولة تعريفية' : 'Show me around';
     window.scrollTo(0, 0);
     document.dispatchEvent(new Event('liwa:render'));
   }

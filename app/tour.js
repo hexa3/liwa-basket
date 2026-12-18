@@ -231,6 +231,8 @@
 
   var link = document.getElementById('tourLink');
   if (link) link.onclick = function (ev) { ev.preventDefault(); start(0); };
+  var tb = document.getElementById('tourBtn');
+  if (tb) tb.onclick = function () { start(0); };
   // first visit only, and only on the home screen: never on a scanned stall QR or a shared link
   var seen = false;
   try { seen = !!localStorage.getItem(doneKey()); } catch (e) {}

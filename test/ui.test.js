@@ -122,8 +122,14 @@ test('user tests are logged and appear in the evidence report', { skip }, () => 
 
 test('Arabic visitor screens: right-to-left, Arabic names, Arabic WhatsApp order that still imports', { skip }, () => {
   const { go, $, $$, set, submit, opened, errors, w } = boot();
-  go('#/home'); $('#lang').click();
+  go('#/home'); $('#langBtn').click();
   assert.strictEqual($('#view').getAttribute('dir'), 'rtl');
+  assert.ok($('header #langBtn') && !$('#langBtn').hidden, 'the language button sits in the header, top right');
+  assert.strictEqual($('#langBtn').textContent, 'English');
+  assert.strictEqual($('#tourWord').textContent, 'جولة');
+  go('#/hub');
+  assert.ok($('#langBtn').hidden, 'no language button on the English-only team screens');
+  go('#/home');
   assert.match($('.plist').textContent, /مزرعة تمور ليوا/);
   go('#/order/P01');
   const f = $('#ord');
@@ -426,6 +432,9 @@ for (const role of ['customer', 'producer', 'team']) {
     assert.ok($('.tour.welcome'), 'Take the tour reopens it');
     $('.tour-card .ghost[data-close]').click();
     assert.ok(!$('.tour'));
+    $('header #tourBtn').click();
+    assert.ok($('.tour.welcome'), 'the Tour button at the top opens it too');
+    $('.tour-card .ghost[data-close]').click();
     assert.deepStrictEqual(errors, []);
   });
 }
