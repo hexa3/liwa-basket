@@ -24,7 +24,7 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 
 ## Where Liwa Basket stands
 
-- **Working:** producer pages in Arabic and English, save and reorder on WhatsApp, the hub inbox, Liwa Run lists, results and the evidence report. The hub sets its own producers, products, prices and WhatsApp number in **Setup**. A guided tour opens on the first visit. 34 automated tests pass, including scanning every printed QR card.
+- **Working:** every screen in Arabic and English (customer, producer and team), save and reorder on WhatsApp, the hub inbox, Liwa Run lists, results and the evidence report. The hub sets its own producers, products, prices and WhatsApp number in **Setup**. A guided tour opens on the first visit. 34 automated tests pass, including scanning every printed QR card.
 - **Tested with real people:** two people outside the team used Liwa Basket on their own phones in recorded video calls on 14 December: a regular visitor who goes to Liwa every December, and a university student who recently moved to the UAE. Both found it simple, with nothing confusing or slow, and the regular visitor would use it on their next trip to Liwa.
 - **Next, because of them:** one wanted more to do in the app as a frequent buyer, and the other pointed out that many visitors speak neither Arabic nor English. So features for frequent buyers, and pages in Malayalam and Filipino, come next. They are not built yet. Details: [docs/user-tests.md](docs/user-tests.md).
 - **Not started yet:** we have not signed up real producers, so someone who signs in sees none yet. **Try the demo** shows five sample producers and a sample week of orders, with a "Demo mode" bar on every screen, so the whole flow can be tried. Orders already reach the hub WhatsApp, +971 56 123 0200.
@@ -128,7 +128,8 @@ The `app/catalog.js` in this repository has the hub number, the default fees and
 
 ```
 app/index.html       shell and navigation
-app/app.js           screens: visitor (Arabic/English), inbox, run, cards, results, user tests, report, data
+app/app.js           screens: visitor, producer and team (inbox, run, cards, results, user tests, report, setup, data)
+app/i18n.js          Arabic for the producer and team screens (visitor screens keep theirs in app.js)
 app/core.js          pure logic: pricing, shelf life, run dates, WhatsApp messages, import, run lists, metrics
 app/qr.js            QR encoder written for this project (byte mode, level M, versions 1–10)
 app/catalog.js       the published catalogue (hub number, fees, producers); written by Setup → Download catalog.js
@@ -145,7 +146,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 ## Changes since check-in 2
 
 - Repeat orders now count from the day after the visit, not after 2 January.
-- Visitor screens in Arabic and English, with Arabic WhatsApp orders.
+- Visitor screens in Arabic and English, with Arabic WhatsApp orders. Producer and team screens followed: every screen now switches with **عربي** at the top right.
 - One-page evidence report for judges.
 - End-to-end tests of the real page.
 - Pastel paper cut-out design with Salla the basket, and an optional AI assistant that turns free-text WhatsApp orders into draft orders and replies.

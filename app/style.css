@@ -497,3 +497,6 @@ body[data-role=team] nav a:not([data-role~=team]) { display: none; }
 @media (max-width: 640px) { .tools { margin-inline-start: 0; flex-basis: 100%; order: 3; } }
 .gate button.gate-demo { font-size: 20px; padding: 14px 18px 12px; margin-top: 6px; }
 .gate-why { color: var(--muted); font-size: 15px; margin: 0 auto 10px; max-width: 340px; }
+/* codes and order numbers keep their own direction inside Arabic sentences */
+#view code { direction: ltr; unicode-bidi: isolate; }
+#view td[dir="ltr"] { white-space: nowrap; }

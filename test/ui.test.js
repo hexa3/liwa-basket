@@ -120,16 +120,30 @@ test('user tests are logged and appear in the evidence report', { skip }, () => 
   assert.deepStrictEqual(errors, []);
 });
 
-test('Arabic visitor screens: right-to-left, Arabic names, Arabic WhatsApp order that still imports', { skip }, () => {
-  const { go, $, $$, set, submit, opened, errors, w } = boot();
+test('Arabic everywhere: visitor, producer and team screens right-to-left with no English left; the Arabic order still imports', { skip }, () => {
+  // every L('…') the producer and team screens use has Arabic, with the same {placeholders} and markup, and nothing unused
+  const src = fs.readFileSync(path.join(dir, 'app.js'), 'utf8'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), ai = fs.readFileSync(path.join(dir, 'ai.js'), 'utf8');
+  const AR = {}; new Function('window', fs.readFileSync(path.join(dir, 'i18n.js'), 'utf8').replace('(this)', '(window)'))({ set LBI18N(v) { Object.assign(AR, v.AR); } });
+  const unq = x => x.replace(/\\'/g, "'").replace(/\\n/g, '\n'), lit = x => [...x.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => unq(m[1]));
+  const used = new Set(['new', 'confirmed', 'packed', 'delivered', 'cancelled', 'stall', 'pack', 'stall-helper']);
+  for (const m of src.matchAll(/\bL\('((?:[^'\\]|\\.)*)'/g)) used.add(unq(m[1]));
+  for (const m of src.matchAll(/ths\(\[([^\]]*)\]\)/g)) lit(m[1]).forEach(k => k && used.add(k.replace(/^#/, '')));
+  for (const n of ['TEST_ROLES', 'TEST_TASKS', 'TEST_RESULTS']) lit(src.match(new RegExp('var ' + n + ' = \\[([^\\]]*)\\]'))[1]).forEach(k => used.add(k));
+  for (const m of html.matchAll(/data-l="([^"]*)"/g)) used.add(m[1]);
+  for (const m of ai.matchAll(/error: '((?:[^'\\]|\\.)*)' \}/g)) used.add(unq(m[1]));
+  assert.deepStrictEqual([...used].filter(k => AR[k] == null), [], 'texts with no Arabic');
+  assert.deepStrictEqual(Object.keys(AR).filter(k => !used.has(k)), [], 'Arabic nobody uses');
+  const ph = x => [...x.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(), tags = x => (x.match(/<\/?[a-z]+/g) || []).sort().join();
+  for (const [en, ar] of Object.entries(AR)) { assert.strictEqual(ph(ar), ph(en), 'placeholders differ: ' + en); assert.strictEqual(tags(ar), tags(en), 'markup differs: ' + en); }
+
+  // a visitor switches to Arabic and orders; the hub, now in Arabic too, imports the Arabic order
+  const { go, $, $$, set, submit, opened, errors } = boot();
   go('#/home'); $('#langBtn').click();
   assert.strictEqual($('#view').getAttribute('dir'), 'rtl');
   assert.ok($('header #langBtn') && !$('#langBtn').hidden, 'the language button sits in the header, top right');
   assert.strictEqual($('#langBtn').textContent, 'English');
   assert.strictEqual($('#tourWord').textContent, 'جولة');
-  go('#/hub');
-  assert.ok($('#langBtn').hidden, 'no language button on the English-only team screens');
-  go('#/home');
+  assert.strictEqual($('nav a[href="#/hub"]').textContent, 'صندوق الطلبات');
   assert.match($('.plist').textContent, /مزرعة تمور ليوا/);
   go('#/order/P01');
   const f = $('#ord');
@@ -140,9 +154,40 @@ test('Arabic visitor screens: right-to-left, Arabic names, Arabic WhatsApp order
   const msg = decodeURIComponent(opened.at(-1).split('text=')[1]);
   assert.match(msg, /2 × تمر خلاص/);
   go('#/hub'); $('#ob').click();
-  assert.match($('.flash').textContent, /Imported 1 order/);
-  assert.strictEqual($('#view').getAttribute('dir'), 'ltr'); // team screens stay English
+  assert.match($('.flash').textContent, /تم استيراد 1 طلب/);
+  assert.strictEqual($('#view').getAttribute('dir'), 'rtl');
+  assert.ok(!$('#langBtn').hidden, 'team screens have the language button too');
   assert.deepStrictEqual(errors, []);
+
+  // every producer and team screen in Arabic, filled with the demo: only names, codes and tech words may stay in English
+  const KEEP = /\?src=(stall|pack)|#LB1\||app\/catalog\.js|catalog\.js|proxy\/README\.md|api\.anthropic\.com|GitHub Pages|GitHub|Claude|Anthropic|https?:\/\/\S+|\S+@\S+|\b(QR|PDF|CSV|JSON|API|AI|A5|A6)\b/g;
+  function english(b) {
+    const v = b.$('#view').cloneNode(true);
+    v.querySelectorAll('.scard, .sticker, textarea').forEach(n => n.replaceWith('')); // printed cards are bilingual on purpose; text boxes hold the producer's own words
+    const hub = JSON.parse(b.w.localStorage.getItem('lb.hub.demo') || '{}'), cat = b.w.LB_CATALOG;
+    const data = [...(hub.customers || []).map(c => c.name), ...(hub.runs || []).map(r => r.crew), ...(hub.orders || []).map(o => o.ref),
+      ...cat.producers.flatMap(p => [p.name, p.code, ...p.products.flatMap(x => [x.unit, x.nameAr ? '' : x.name])])].filter(Boolean).sort((a, b) => b.length - a.length);
+    let t = v.textContent.replace(KEEP, ' ');
+    for (const d of data) t = t.split(d).join(' ');
+    return [...new Set(t.match(/[A-Za-z]{2,}/g) || [])];
+  }
+  const lang = { 'lb.visitor.demo': JSON.stringify({ name: '', phone: '', emirate: 'AUH', area: '', saved: [], sent: [], lang: 'ar' }) };
+  const team = boot(null, null, { shipped: true, demo: true, role: 'team', storage: lang });
+  const k = Buffer.from(JSON.stringify({ producer: { code: 'G7', name: 'Hessa Honey', nameAr: 'عسل حصة', village: 'Liwa', villageAr: 'ليوا', products: [{ id: 'i1', name: 'Sidr honey', nameAr: 'عسل سدر', unit: '500 g', price: 90 }] } })).toString('base64url');
+  for (const r of ['#/hub', '#/run', '#/cards', '#/results', '#/tests', '#/report', '#/setup', '#/setup/P01', '#/setup/new', '#/data', '#/join?k=' + k]) {
+    team.go(r);
+    assert.strictEqual(team.$('#view').getAttribute('dir'), 'rtl', r);
+    assert.deepStrictEqual(english(team), [], 'English left on ' + r);
+  }
+  assert.match(team.$('#view').textContent, /عسل حصة، ليوا أرسل متجره/);
+  const shop = boot(null, null, { shipped: true, demo: true, role: 'producer', storage: lang });
+  for (const r of ['#/shop', '#/shop/edit', '#/mycard', '#/porders']) {
+    shop.go(r);
+    assert.deepStrictEqual(english(shop), [], 'English left on ' + r);
+  }
+  shop.go('#/porders');
+  assert.match(shop.$('#view').textContent, /مبيعاتك/);
+  assert.deepStrictEqual([...team.errors, ...shop.errors], []);
 });
 
 test('AI drafts an order from a free-text Arabic WhatsApp message; staff fix it and add it', { skip }, async () => {
