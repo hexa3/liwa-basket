@@ -162,7 +162,7 @@ Where to see it in the code:
 | Estimated impact (AED 4,000 in repeat sales) | Planned | A projection, not measured: [docs/estimated-impact.md](docs/estimated-impact.md). |
 | Hub WhatsApp number | Live | +971 56 123 0200 is in `app/catalog.js`. No real order has been received on it. |
 | Setup: hub edits producers, prices, fees, number | Live | Shares by link or a new `catalog.js`. |
-| Google sign-in | Live | We have not verified sign-in from an account outside the team. |
+| Google sign-in | Live | Tested by the team. Signed-in users see only real producers (none yet). |
 | Arabic version, guided tour per role | Live | Every screen. |
 | Works offline | Live | Service worker cache; checked in the browser only. |
 | AI assistant (draft orders from free-text messages) | Planned | Built but **off** on the live app: no proxy is deployed and no key is set. The repo's tests use mocked replies. |
