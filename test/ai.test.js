@@ -41,7 +41,10 @@ test('ask: not set up, network failure, success', async () => {
 
 test('settings round-trip through storage', () => {
   const m = new Map(); const st = { getItem: k => m.get(k) || null, setItem: (k, v) => m.set(k, v) };
-  assert.strictEqual(AI.ready(AI.getSettings(st)), false);
+  // nothing saved on this device: the team proxy is the default, so the assistant is on
+  assert.match(AI.getSettings(st).proxy, /^https:\/\/[a-z-]+-ai\.chimesufu\.workers\.dev$/);
+  assert.strictEqual(AI.getSettings(st).key, '');
+  assert.strictEqual(AI.ready(AI.getSettings(st)), true);
   AI.setSettings(st, { key: ' sk-x ', proxy: '' });
   assert.deepStrictEqual(AI.getSettings(st), { key: 'sk-x', proxy: '' });
   assert.strictEqual(AI.ready(AI.getSettings(st)), true);

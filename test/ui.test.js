@@ -174,7 +174,7 @@ test('Arabic everywhere: visitor, producer and team screens right-to-left with n
   assert.deepStrictEqual(errors, []);
 
   // every producer and team screen in Arabic, filled with the demo: only names, codes and tech words may stay in English
-  const KEEP = /\?src=(stall|pack)|#LB1\||app\/catalog\.js|catalog\.js|proxy\/README\.md|api\.anthropic\.com|GitHub Pages|GitHub|Claude|Anthropic|https?:\/\/\S+|\S+@\S+|\b(QR|PDF|CSV|JSON|API|AI|A5|A6)\b/g;
+  const KEEP = /\?src=(stall|pack)|#LB1\||app\/catalog\.js|catalog\.js|proxy\/README\.md|api\.anthropic\.com|GitHub Pages|GitHub|Claude|Anthropic|Groq|https?:\/\/\S+|\S+@\S+|\b(QR|PDF|CSV|JSON|API|AI|A5|A6)\b/g;
   function english(b) {
     const v = b.$('#view').cloneNode(true);
     v.querySelectorAll('.scard, .sticker, textarea').forEach(n => n.replaceWith('')); // printed cards are bilingual on purpose; text boxes hold the producer's own words
@@ -212,7 +212,7 @@ test('AI drafts an order from a free-text Arabic WhatsApp message; staff fix it 
   const { w, go, $, $$, set, submit, errors } = boot(null, fetch);
   go('#/hub');
   assert.ok($('.toon-note .toon'), 'empty inbox shows the basket cartoon');
-  assert.match($('#orderAI').textContent, /off on this device/);
+  assert.doesNotMatch($('#orderAI').textContent, /off on this device/, 'on by default through the team proxy');
   w.localStorage.setItem('ai.v1', JSON.stringify({ key: 'sk-test' }));
   go('#/hub');
   $('#orderAI textarea').value = 'السلام عليكم، أبي ٢ كيلو تمر خلاص ودبس، التوصيل العين. فاطمة ٠٥٠١٢٣٤٥٦٧';

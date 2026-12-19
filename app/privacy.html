@@ -42,7 +42,7 @@
 <ul>
   <li>Volunteers enter camp names, an optional mobile number for a return reminder, bag returns, litter counts and plastic sightings, with locations. These stay on the volunteer's device until the volunteer exports them for the festival team's coordinator.</li>
   <li><b>Live wind:</b> pressing Get live wind sends the festival centre's coordinates to <a href="https://open-meteo.com/">Open-Meteo</a> to fetch the current wind. No personal data is sent.</li>
-  <li><b>AI assistant (optional, off unless the team turns it on):</b> when you press its button, the text you typed or pasted is sent to Anthropic's Claude to draft a form or a crew briefing. A person checks every answer.</li>
+  <li><b>AI assistant (optional, off unless the team turns it on):</b> when you press its button, the text you typed or pasted is sent through the team's proxy server to Groq, which runs an open AI model (or to Anthropic's Claude, if that phone has its own Anthropic key) to draft a form or a crew briefing. Nothing else is sent. A person checks every answer.</li>
 </ul>
 </section>
 
@@ -52,7 +52,7 @@
   <li><b>Customers:</b> when you save a producer or place an order, the app writes a WhatsApp message with your name, WhatsApp number, emirate, area and order. It is only sent when you press send in WhatsApp, to the Liwa Basket team's number, +971 56 123 0200. The team uses it to deliver your orders and, if you ticked the box, to tell you about new season products.</li>
   <li><b>Producers:</b> your shop name, products, prices and optional WhatsApp number stay on your device until you send them to the team. Once the team adds your shop, its name, products and prices are public on your producer page. Your WhatsApp number is not shown to customers.</li>
   <li><b>The team</b> keeps imported contacts and orders on its own device, and exports them only to run deliveries and count results.</li>
-  <li><b>AI assistant (optional):</b> as in Athar, a pasted customer message is sent to Anthropic's Claude only when the team presses its button.</li>
+  <li><b>AI assistant (optional):</b> as in Athar, a pasted customer message is sent to Groq through the team's proxy server (or to Anthropic's Claude with the team's own key) only when the team presses its button.</li>
 </ul>
 </section>
 

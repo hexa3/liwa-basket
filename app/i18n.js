@@ -291,7 +291,7 @@
     "Producers, prices and WhatsApp number": "المنتجون والأسعار ورقم الواتساب",
     "Edit them in <a href=\"#/setup\">Setup</a>.": "عدّلها من <a href=\"#/setup\">الإعداد</a>.",
     "AI assistant": "المساعد الذكي",
-    "Salla reads customer messages that have no order code (Arabic or English) and drafts the order and a reply. A person checks every draft before it is saved or sent. Uses Claude by Anthropic. Needs internet; the rest of Liwa Basket does not.": "سلة تقرأ رسائل الزبائن اللي ما فيها رمز طلب (بالعربي أو الإنجليزي) وتكتب مسودة الطلب والرد. شخص يراجع كل مسودة قبل ما تنحفظ أو تنرسل. يستخدم Claude من Anthropic. يحتاج إنترنت، وباقي سلة ليوا ما يحتاج.",
+    "Salla reads customer messages that have no order code (Arabic or English) and drafts the order and a reply. A person checks every draft before it is saved or sent. Uses an open model on Groq through the team proxy, or Claude by Anthropic with your own key. Needs internet; the rest of Liwa Basket does not.": "سلة تقرأ رسائل الزبائن اللي ما فيها رمز طلب (بالعربي أو الإنجليزي) وتكتب مسودة الطلب والرد. شخص يراجع كل مسودة قبل ما تنحفظ أو تنرسل. يستخدم نموذج مفتوح على Groq عن طريق وسيط الفريق، أو Claude من Anthropic بمفتاحك. يحتاج إنترنت، وباقي سلة ليوا ما يحتاج.",
     "Anthropic API key": "مفتاح Anthropic API",
     "or team proxy URL": "أو رابط وسيط الفريق",
     "The key stays on this device and is sent only to api.anthropic.com. On shared or public devices use the team proxy instead (see proxy/README.md).": "المفتاح يبقى على هذا الجهاز وينرسل بس إلى api.anthropic.com. على الأجهزة المشتركة أو العامة استخدم وسيط الفريق بداله (شوف proxy/README.md).",

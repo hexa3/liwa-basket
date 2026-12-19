@@ -1070,7 +1070,7 @@
   function aiSettingsHTML() {
     var a = aiSettings();
     return '<form class="card" id="aiset"><div class="assist-head">' + TOON.basket({ head: true }) + '<div><h2 style="margin:0">' + L('AI assistant') + '</h2>' +
-      '<span class="muted small">' + L('Salla reads customer messages that have no order code (Arabic or English) and drafts the order and a reply. A person checks every draft before it is saved or sent. Uses Claude by Anthropic. Needs internet; the rest of Liwa Basket does not.') + '</span></div></div>' +
+      '<span class="muted small">' + L('Salla reads customer messages that have no order code (Arabic or English) and drafts the order and a reply. A person checks every draft before it is saved or sent. Uses an open model on Groq through the team proxy, or Claude by Anthropic with your own key. Needs internet; the rest of Liwa Basket does not.') + '</span></div></div>' +
       '<div class="grid" style="grid-template-columns:1fr"><label>' + L('Anthropic API key') + '<input name="key" type="password" dir="ltr" autocomplete="off" placeholder="sk-ant-…" value="' + e(a.key) + '"></label>' +
       '<label>' + L('or team proxy URL') + '<input name="proxy" type="url" dir="ltr" placeholder="https://liwa-basket-ai.example.workers.dev" value="' + e(a.proxy) + '"></label></div>' +
       '<p class="muted small">' + L('The key stays on this device and is sent only to api.anthropic.com. On shared or public devices use the team proxy instead (see proxy/README.md).') + '</p>' +

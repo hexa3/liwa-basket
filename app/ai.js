@@ -1,4 +1,6 @@
-/* AI helper: calls Claude (Anthropic Messages API) straight from the browser.
+/* AI helper: one structured answer per request, in the Anthropic Messages API shape.
+   The live app uses the team proxy (proxy/worker.js), which forwards to Groq with the key
+   kept on the server; a phone can instead use its own Anthropic key (Claude).
    Two ways to connect, both set in the Data screen and kept only on this device:
    - your own API key, sent only to api.anthropic.com, or
    - a proxy URL (see proxy/worker.js) that holds the key on a server, for public demos.
@@ -14,8 +16,8 @@
   var MODEL = 'claude-opus-5-5';
   var API_URL = 'https://api.anthropic.com/v1/messages';
   var STORE = 'ai.v1';
-  // After deploying proxy/worker.js, put its URL here to turn the assistant on for every visitor.
-  var DEFAULT_PROXY = '';
+  // The team proxy (proxy/worker.js on Cloudflare, Groq behind it): on for every visitor.
+  var DEFAULT_PROXY = 'https://liwa-basket-ai.chimesufu.workers.dev';
 
   function getSettings(storage) {
     try { var s = JSON.parse(storage.getItem(STORE)); if (s && (s.key || s.proxy)) return { key: s.key || '', proxy: s.proxy || '' }; } catch (e) {}
