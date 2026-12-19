@@ -1,8 +1,15 @@
-/* Optional AI proxy (Cloudflare Worker). Lets the public app use the AI assistant
-   without putting an API key on anyone's phone: the key lives here as a secret.
+/* AI proxy (Cloudflare Worker). Lets the public app use the AI assistant without putting an
+   API key on anyone's phone: the key lives here as a secret (XAI_API_KEY).
+   The app sends the same request shape it would send to the Anthropic Messages API. This worker
+   checks it, rebuilds it as an xAI (Grok) chat completion with a strict JSON schema, and turns the
+   answer back into the shape the app reads, so app/ai.js needs no changes.
    It only forwards requests shaped like the app's, from the allowed origins. */
-const API = 'https://api.anthropic.com/v1/messages';
+const API = 'https://api.x.ai/v1/chat/completions';
 const MAX_INPUT = 12000; // characters of user text per request
+
+function json(obj, status, headers) {
+  return new Response(JSON.stringify(obj), { status, headers: { ...headers, 'content-type': 'application/json' } });
+}
 
 export default {
   async fetch(request, env) {
@@ -22,28 +29,34 @@ export default {
     try { b = await request.json(); } catch { return new Response('Bad JSON', { status: 400, headers: cors }); }
     const msg = Array.isArray(b.messages) && b.messages[0];
     const fmt = b.output_config && b.output_config.format;
-    if (!msg || typeof msg.content !== 'string' || msg.content.length > MAX_INPUT || typeof b.system !== 'string' || b.system.length > MAX_INPUT || !fmt || fmt.type !== 'json_schema') {
+    if (!msg || typeof msg.content !== 'string' || msg.content.length > MAX_INPUT || typeof b.system !== 'string' || b.system.length > MAX_INPUT || !fmt || fmt.type !== 'json_schema' || !fmt.schema) {
       return new Response('Request not allowed', { status: 400, headers: cors });
     }
+    if (!env.XAI_API_KEY) return json({ error: { message: 'The team proxy has no AI key set.' } }, 503, cors);
+
     // rebuild the request so callers cannot pick a model, raise limits or add tools
     const body = {
-      model: 'claude-opus-5-5',
-      max_tokens: 8000,
-      system: b.system,
-      output_config: { effort: 'low', format: fmt },
-      messages: [{ role: 'user', content: msg.content }],
-      fallbacks: 'default'
+      model: env.XAI_MODEL || 'grok-4-fast-non-reasoning',
+      max_tokens: 4000,
+      temperature: 0.2,
+      messages: [{ role: 'system', content: b.system }, { role: 'user', content: msg.content }],
+      response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: fmt.schema } }
     };
-    const r = await fetch(API, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2026-10-21',
-        'anthropic-beta': 'server-side-fallback-2026-07-01'
-      },
-      body: JSON.stringify(body)
-    });
-    return new Response(r.body, { status: r.status, headers: { ...cors, 'content-type': 'application/json' } });
+    let r, j;
+    try {
+      r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.XAI_API_KEY }, body: JSON.stringify(body) });
+      j = await r.json().catch(() => null);
+    } catch {
+      return json({ error: { message: 'The proxy could not reach the AI service.' } }, 502, cors);
+    }
+    if (!r.ok) {
+      const m = j && (j.error && (j.error.message || j.error) || j.message) || r.statusText;
+      // a bad key on the server is the team's problem, not the visitor's: report it as a server error
+      return json({ error: { message: String(m).slice(0, 300) } }, r.status === 401 || r.status === 403 ? 502 : r.status, cors);
+    }
+    const choice = j && j.choices && j.choices[0];
+    const m = choice && choice.message || {};
+    const stop = m.refusal ? 'refusal' : choice && choice.finish_reason === 'length' ? 'max_tokens' : 'end_turn';
+    return json({ content: [{ type: 'text', text: m.content || '' }], stop_reason: stop, model: j.model, provider: 'xai' }, 200, cors);
   }
 };

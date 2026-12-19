@@ -1,20 +1,24 @@
-# AI proxy (optional)
+# AI proxy
 
-The AI assistant in the app can use either a personal Anthropic API key saved on one phone, or this proxy. Use the proxy for the public demo and for shared phones, so no key ever sits in the browser.
+The live app's AI assistant goes through this proxy, a Cloudflare Worker deployed at **https://liwa-basket-ai.chimesufu.workers.dev**. It keeps the API key on the server, so no key ever sits in a browser. A phone can instead use its own Anthropic API key (Claude), set in **Data → AI assistant**.
 
-## Deploy (about 5 minutes, free Cloudflare account)
+The app sends the same request it would send to the Anthropic Messages API. The worker checks it, rebuilds it as an **xAI (Grok)** chat completion with a strict JSON schema, and turns the answer back into the shape the app reads, so `app/ai.js` is the same either way.
+
+## Deploy (free Cloudflare account)
 
 ```bash
 cd proxy
 npx wrangler login
-npx wrangler secret put ANTHROPIC_API_KEY   # paste the key when asked
-npx wrangler deploy                          # prints https://liwa-basket-ai.<you>.workers.dev
+npx wrangler secret put XAI_API_KEY        # paste the xAI key when asked
+npx wrangler deploy                        # prints https://liwa-basket-ai.<your-subdomain>.workers.dev
 ```
 
-Then open the app → **Data → AI assistant**, paste the workers.dev URL into **team proxy URL**, and press **Save**. To turn it on for every visitor (for example the judges), put the same URL in `DEFAULT_PROXY` at the top of `app/ai.js` and push.
+The live app has the URL above in `DEFAULT_PROXY` at the top of `app/ai.js`, so the assistant is on for every visitor. To point a copy at your own proxy, change that line, or paste the URL into **Data → AI assistant → team proxy URL** on one phone.
+
+The model is set in the worker (`XAI_MODEL` in `wrangler.toml` overrides it).
 
 ## Limits it enforces
 
-- Only requests from `ALLOWED_ORIGINS` (set in `wrangler.toml`).
+- Only requests from `ALLOWED_ORIGINS` (set in `wrangler.toml`: the GitHub Pages site and the Netlify copy).
 - The proxy rebuilds every request: fixed model, fixed output limit, structured output only, no tools, at most 12,000 characters of text.
-- The origin check stops other websites from using it, not scripts. Set a monthly spend limit on the key in the Claude Console.
+- The origin check stops other websites from using it, not scripts. Set a spending limit on the key in the xAI console.
