@@ -41,10 +41,10 @@ These screenshots were taken from the live app at https://hexa3.github.io/liwa-b
 | <img src="docs/judges/7-hub-inbox.png" width="240" alt="Hub inbox: paste messages, open a chat export, import messages sent from this device"> | <img src="docs/judges/8-liwa-run.png" width="240" alt="Liwa Run for Thursday 24 December: parcels, drops, youth pay"> | <img src="docs/judges/9-results.png" width="240" alt="Results screen with sample numbers"> |
 | Paste WhatsApp messages, open WhatsApp's chat export (.txt or .zip), or import messages sent from this device. | The weekly run: parcels, drops, money to producers, youth pay, delivery fees, then the packing list. Sample orders. | The funnel from stall to repeat order. **All numbers here are sample data** (120 visitors, 38 repeat orders, AED 5,005 are not results). |
 
-| 10. Arabic | 11. AI: an order from a free-text message |
-|:---:|:---:|
-| <img src="docs/judges/10-arabic.png" width="240" alt="A producer page in Arabic, right to left"> | <img src="docs/judges/11-ai-order-draft.png" width="240" alt="AI drafted an order from an Arabic WhatsApp message"> |
-| Every screen in Arabic, right to left. | A real AI answer on the live app: an Arabic message with no order code becomes a draft order (Liwa Date Farm, فاطمة, her number, Al Ain, 2 × Khalas dates), and it asks how much date syrup, since the message didn't say. Staff check it and press **Add this order**. Sample producer. |
+| 10. Arabic | 11. AI: an order from a free-text message | 12. Search and filter |
+|:---:|:---:|:---:|
+| <img src="docs/judges/10-arabic.png" width="240" alt="A producer page in Arabic, right to left"> | <img src="docs/judges/11-ai-order-draft.png" width="240" alt="AI drafted an order from an Arabic WhatsApp message"> | <img src="docs/judges/12-search.png" width="240" alt="Producers list filtered by a search for honey"> |
+| Every screen in Arabic, right to left. | A real AI answer on the live app: an Arabic message with no order code becomes a draft order (Liwa Date Farm, فاطمة, her number, Al Ain, 2 × Khalas dates), and it asks how much date syrup, since the message didn't say. Staff check it and press **Add this order**. Sample producer. | Built on 19 December because a tester asked: search producers by name, category, village or product, in English or Arabic, or pick a category. Here, "honey". |
 
 ## How it works
 
@@ -150,6 +150,7 @@ Where to see it in the code:
 | Live app on GitHub Pages | Live | https://hexa3.github.io/liwa-basket/app/ |
 | Producer page, Save, order form, Send order on WhatsApp | Live | Opens WhatsApp addressed to the hub number +971 56 123 0200. In the demo every message starts "(Demo, not a real order or contact)". No real customer has saved a producer or ordered. |
 | Repeat this order | Live | Works on orders sent from that phone. |
+| Search box and category filter on the Producers list | Live | Built on 19 December 2026 after a tester asked for it. |
 | Producers in the demo (Liwa Date Farm and four others) | Sample data | Five sample producers marked `example: true` in `app/catalog.js`, shown only after **Try the demo**. They are not real businesses and have no WhatsApp numbers. |
 | Orders, customers and runs in the demo | Sample data | A sample week, kept apart from real records. |
 | Real producers | Planned | None has signed up. Signed in, the producer list is empty. |

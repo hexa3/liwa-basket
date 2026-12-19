@@ -30,6 +30,7 @@ Quoted exactly as written, with their permission.
 | They said | We changed |
 |---|---|
 | A frequent buyer wants more to do in the app. | **Repeat this order** on **My producers → My orders**: one tap fills in an earlier order, leaving out anything that can no longer ship, and the customer checks it and sends it on WhatsApp as usual. |
+| Tester 4, 19 December: a search bar or category filter, to make browsing easier. | Built the same day ([commit cf3a4dd](https://github.com/hexa3/liwa-basket/commit/cf3a4dd)): the **Producers** list has a search box and category buttons. Search finds producers by name, category, village or product, in English or Arabic. |
 
 ## What comes next because of them
 
@@ -38,7 +39,6 @@ This is not built yet.
 | They said | What comes next |
 |---|---|
 | Many visitors speak neither Arabic nor English. | Visitor pages in Malayalam and Filipino, each checked by a native speaker before it goes live. |
-| Tester 4: a search bar or category filter, to make browsing easier. | A search box and category filter on the **Producers** list. |
 
 ## Not tested yet
 
