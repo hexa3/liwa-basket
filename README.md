@@ -115,7 +115,7 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md)
 | | |
 |---|---|
 | **Who runs it** | A hub team of 3 to 4 young people from Liwa: they run the hub WhatsApp, import orders, confirm with producers, pack, and deliver or hand over to a courier. 1 or 2 stall helpers on the busiest evenings. Producers show the card and bring stock to the hub before each run; our team keeps the catalogue, printing and results ([how-we-measure.md](docs/how-we-measure.md)). This is our plan, not an agreement: no producer has signed up and no hub team has been recruited yet. We have only emailed Liwa Dates Co and Al Ghadeer UAE Crafts (outreach, see "Partnership"). |
-| **What the app costs** | Nothing to host: it is a static site on GitHub Pages and Netlify's free tier, with no server, no database and no payment gateway. Contacts and orders travel as ordinary WhatsApp messages to the hub number. The optional AI assistant is off by default and only costs anything if the hub turns it on with its own API key. |
+| **What the app costs** | Nothing to host: it is a static site on GitHub Pages and Netlify's free tier, with no server, no database and no payment gateway. Contacts and orders travel as ordinary WhatsApp messages to the hub number. The AI assistant runs through the team's proxy on Groq and is the only part with a running cost, billed to the team's Groq key. |
 | **What it needs on the ground** | A phone with WhatsApp for the hub number, printed QR stall cards and pack stickers for each producer, and a car for the weekly Liwa Run, or a courier from Mezaira'a when a run is too small. Delivery fees, run day, order cutoff, free-delivery threshold and youth pay are all set in **Team → Setup**. |
 | **Who pays** | The customer pays the product price plus a delivery fee (AED 20 to 30 per order, free over AED 300), cash or card on delivery. Liwa Basket takes no commission. In our example run of 30 orders to 25 doors, about AED 600 in delivery fees covers AED 150 packer pay, AED 250 runner pay and about AED 200 fuel ([how-we-measure.md](docs/how-we-measure.md)). That break-even is our estimate until the first run. |
 | **Who benefits** | Producers in Liwa and Mezaira'a, who keep the full price and a list of customers they met at the stall; young people of Liwa, paid AED 5 per parcel packed and AED 10 per drop (about AED 530 in our middle case for one season, **projected**, [estimated-impact.md](docs/estimated-impact.md)); and customers in Abu Dhabi, Dubai and Al Ain, who can keep buying from Al Dhafra after they drive home. |
@@ -123,11 +123,11 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md)
 
 ## AI assistant (optional)
 
-Many customers will skip the app and just send a message: "السلام عليكم، أبي ٢ كيلو تمر خلاص… التوصيل العين". Salla the basket, Liwa Basket's assistant, uses Claude (Anthropic) to read such a message against the catalogue. It is **off on the live app**: no team proxy is deployed and no key is set, so judges see the app without it. The tests in this repo use mocked AI replies. It drafts the order (producer, products, quantities, emirate, name, number) and a WhatsApp reply in the customer's own language. Hub staff check and edit the draft and press **Add this order**. The order goes through the same import as every other order and is marked `via: ai-draft` in the data, so it can be counted separately.
+Many customers will skip the app and just send a message: "السلام عليكم، أبي ٢ كيلو تمر خلاص… التوصيل العين". Salla the basket, Liwa Basket's assistant, reads such a message against the catalogue. On the live app it is **on for every visitor**: requests go through the team proxy (a Cloudflare Worker that holds the key) to an open model, openai/gpt-oss-120b, on Groq. We tried it on the live app on 19 December 2026 with a real Arabic message. The automated tests in this repo use mocked AI replies. It drafts the order (producer, products, quantities, emirate, name, number) and a WhatsApp reply in the customer's own language. Hub staff check and edit the draft and press **Add this order**. The order goes through the same import as every other order and is marked `via: ai-draft` in the data, so it can be counted separately.
 
 Answers are constrained to a fixed JSON shape, products must come from the catalogue, and nothing is saved or sent without a person. Without AI the app works exactly as before, including offline.
 
-To turn it on, go to **Data → AI assistant**. Either paste an Anthropic API key, which stays on that device, or the URL of the team proxy in `proxy/`. See [proxy/README.md](proxy/README.md).
+The team proxy is set in `DEFAULT_PROXY` in `app/ai.js`. A device can also use its own Anthropic API key (Claude) instead, in **Data → AI assistant**. See [proxy/README.md](proxy/README.md).
 
 ## Run it locally
 
@@ -170,9 +170,9 @@ app/i18n.js          Arabic for the producer and team screens (visitor screens k
 app/core.js          pure logic: pricing, shelf life, run dates, WhatsApp messages, import, run lists, metrics
 app/qr.js            QR encoder written for this project (byte mode, level M, versions 1–10)
 app/catalog.js       the published catalogue (hub number, fees, producers); written by Setup → Download catalog.js
-app/ai.js            optional AI assistant (Claude), schema-constrained answers
+app/ai.js            AI assistant client, schema-constrained answers, through the team proxy
 app/toons.js         cartoon cut-outs, inline SVG
-proxy/               optional Cloudflare Worker that keeps the AI key off phones
+proxy/               Cloudflare Worker that keeps the Groq key off phones (deployed)
 test/core.test.js    unit tests for core.js and qr.js
 test/ai.test.js      tests for the AI request and error handling
 test/ui.test.js      end-to-end tests of the real page, including Setup and scanning every stall card QR code (AI replies mocked)

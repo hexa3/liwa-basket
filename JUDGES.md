@@ -41,10 +41,10 @@ These screenshots were taken from the live app at https://hexa3.github.io/liwa-b
 | <img src="docs/judges/7-hub-inbox.png" width="240" alt="Hub inbox: paste messages, open a chat export, import messages sent from this device"> | <img src="docs/judges/8-liwa-run.png" width="240" alt="Liwa Run for Thursday 24 December: parcels, drops, youth pay"> | <img src="docs/judges/9-results.png" width="240" alt="Results screen with sample numbers"> |
 | Paste WhatsApp messages, open WhatsApp's chat export (.txt or .zip), or import messages sent from this device. | The weekly run: parcels, drops, money to producers, youth pay, delivery fees, then the packing list. Sample orders. | The funnel from stall to repeat order. **All numbers here are sample data** (120 visitors, 38 repeat orders, AED 5,005 are not results). |
 
-| 10. Arabic |
-|:---:|
-| <img src="docs/judges/10-arabic.png" width="240" alt="A producer page in Arabic, right to left"> |
-| Every screen in Arabic, right to left. |
+| 10. Arabic | 11. AI: an order from a free-text message |
+|:---:|:---:|
+| <img src="docs/judges/10-arabic.png" width="240" alt="A producer page in Arabic, right to left"> | <img src="docs/judges/11-ai-order-draft.png" width="240" alt="AI drafted an order from an Arabic WhatsApp message"> |
+| Every screen in Arabic, right to left. | A real AI answer on the live app: an Arabic message with no order code becomes a draft order (Liwa Date Farm, فاطمة, her number, Al Ain, 2 × Khalas dates), and it asks how much date syrup, since the message didn't say. Staff check it and press **Add this order**. Sample producer. |
 
 ## How it works
 
@@ -70,7 +70,8 @@ flowchart LR
   WA -->|Export chat .txt / .zip, or paste| HAPP
   HAPP -->|packing list, drops| RUN["Weekly Liwa Run<br/>producers → hub → homes"]
   VAPP -->|sign-in button| G["Google Identity Services"]
-  HAPP -.->|optional, off by default| AI["Claude API: draft an order from a free-text message"]
+  HAPP -->|AI: a message with no order code| PX["Team proxy<br/>Cloudflare Worker, proxy/worker.js<br/>holds the key"]
+  PX --> GQ["Groq API<br/>openai/gpt-oss-120b: draft order + reply"]
 ```
 
 There is no backend and no payment gateway. WhatsApp carries the data: every contact and order the app writes ends in one machine-readable line, and the hub imports those lines from WhatsApp's chat export. Each phone keeps its own records in `localStorage`; real and demo records are kept under separate keys.
@@ -89,7 +90,7 @@ A **repeat order** is an order placed at least 24 hours after that customer's fi
 
 ## Technical notes
 
-**Stack:** plain HTML, CSS and JavaScript, no framework and no build step. Static hosting on GitHub Pages. WhatsApp click-to-chat links (`wa.me`) for every message. Google Identity Services for sign-in. Tests use Node's built-in test runner with jsdom and jsQR. Optional AI: Claude API.
+**Stack:** plain HTML, CSS and JavaScript, no framework and no build step. Static hosting on GitHub Pages. WhatsApp click-to-chat links (`wa.me`) for every message. Google Identity Services for sign-in. AI assistant: an open model (openai/gpt-oss-120b) on Groq, through a Cloudflare Worker that holds the key. Tests use Node's built-in test runner with jsdom and jsQR. Optional AI: Claude API.
 
 **How the code is organised**
 
@@ -103,11 +104,11 @@ A **repeat order** is an order placed at least 24 hours after that customer's fi
 | [app/account.js](app/account.js) | First screen: role, then Continue with Google or Try the demo; keeps real and demo records apart |
 | [app/i18n.js](app/i18n.js) | Arabic for the producer and team screens (visitor screens carry theirs in app.js) |
 | [app/tour.js](app/tour.js) | Guided tour per role |
-| [app/ai.js](app/ai.js) | Optional AI assistant (Claude), schema-constrained answers |
+| [app/ai.js](app/ai.js) | AI assistant client: schema-constrained answers through the team proxy |
 | [app/toons.js](app/toons.js) | Cartoon cut-outs as inline SVG |
 | [app/sw.js](app/sw.js) | Service worker: offline cache |
 | [app/privacy.html](app/privacy.html) | Privacy page |
-| [proxy/](proxy/) | Optional Cloudflare Worker that keeps an AI key off phones (not deployed) |
+| [proxy/](proxy/) | Cloudflare Worker, deployed at https://liwa-basket-ai.chimesufu.workers.dev: keeps the Groq key off phones and turns the app's request into a Groq call |
 | [test/](test/) | `core.test.js` (9), `ui.test.js` (20, the real page in jsdom, including scanning every stall card QR code with jsQR), `ai.test.js` (5, AI replies mocked); `fixtures/catalog.js` |
 
 **Run it locally** (Python 3 for the static server):
@@ -165,7 +166,7 @@ Where to see it in the code:
 | Google sign-in | Live | Tested by the team. Signed-in users see only real producers (none yet). |
 | Arabic version, guided tour per role | Live | Every screen. |
 | Works offline | Live | Service worker cache; checked in the browser only. |
-| AI assistant (draft orders from free-text messages) | Planned | Built but **off** on the live app: no proxy is deployed and no key is set. The repo's tests use mocked replies. |
+| AI assistant (draft orders from free-text messages) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic message (screen 11). Staff check every draft before it is added. The repo's automated tests use mocked replies. |
 | Malayalam and Filipino visitor pages | Planned | Asked for by a tester; not built. |
 | User tests | Live | Two people outside the team, in recorded video calls on 14 December 2026: [docs/user-tests.md](docs/user-tests.md). Neither is a Liwa producer. |
 | Automated tests | Live | 34 tests, all passing on 19 December 2026. |
