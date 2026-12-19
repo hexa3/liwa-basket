@@ -396,9 +396,10 @@
     }).join('');
     var ob = get(K('lb.outbox'), []).length;
     return setupNote() + demoNote() + emptyNote() + flashHTML() + '<h1>' + L('Hub inbox') + '</h1>' +
-      '<p class="muted">' + L('Visitors\' WhatsApp messages end with a line starting <code>#LB1|</code>. Select the chat messages in WhatsApp (or export the chat), paste here and import. Pasting the same messages twice adds nothing.') + '</p>' +
+      '<p class="muted">' + L('Visitors\' WhatsApp messages end with a line starting <code>#LB1|</code>. In WhatsApp, open the hub chat, choose <b>Export chat</b> (without media) and open the file here: every order in it is imported at once. Or select messages, paste them below and import. Importing the same messages twice adds nothing.') + '</p>' +
       '<form class="card" id="paste"><textarea name="text" rows="5" dir="auto" placeholder="' + e(L('Paste WhatsApp messages here')) + '"></textarea>' +
       '<div class="row" style="margin-top:8px"><button>' + L('Import messages') + '</button>' +
+      '<label class="btn ghost" id="chatbtn" tabindex="0">' + L('Open a chat export (.txt or .zip)') + '<input type="file" id="chatfile" accept=".txt,.zip,text/plain,application/zip" hidden></label>' +
       '<button type="button" class="ghost" id="ob">' + L('Import messages sent from this device ({n})', { n: ob }) + '</button></div>' +
       '<p class="muted small" style="margin:8px 0 0">' + L('Trying it out? Save a producer or send a test order from this phone, then press the button above: it imports the same messages the hub would get on WhatsApp.') + '</p></form>' +
       assistHTML('orderAI', L('Message without a code?'), L('Customers often just write "2 kg dates to Al Ain please", in Arabic or English. Paste it here: Salla drafts the order and a reply. You check both before anything is saved or sent.'),
@@ -412,6 +413,35 @@
       (rows ? '<table>' + ths(['Order', 'Producer · items', 'Customer', 'To', '#Total', 'Status', '']) + rows + '</table>' : '<span class="muted">' + L('No open orders.') + '</span>') + '</div>' +
       '<p><a class="btn" href="#/run">' + L('Plan the next Liwa Run →') + '</a></p>';
   };
+  // WhatsApp "Export chat" gives a .txt on Android and a .zip holding _chat.txt on iPhone.
+  function readAs(file, how) {
+    return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no(r.error || new Error('read failed')); }; r[how](file); });
+  }
+  function readChatFile(file) {
+    return readAs(file, 'readAsArrayBuffer').then(function (buf) {
+      var b = new Uint8Array(buf);
+      return b[0] === 0x50 && b[1] === 0x4b ? unzipTexts(b) : readAs(file, 'readAsText');
+    });
+  }
+  function unzipTexts(b) {
+    var v = new DataView(b.buffer, b.byteOffset, b.byteLength), end = -1, jobs = [], dec = new TextDecoder();
+    for (var i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { end = i; break; }
+    if (end < 0) return Promise.reject(new Error('not a zip file'));
+    var n = v.getUint16(end + 10, true), p = v.getUint32(end + 16, true);
+    for (var k = 0; k < n && v.getUint32(p, true) === 0x02014b50; k++) {
+      var method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), off = v.getUint32(p + 42, true);
+      if (/\.txt$/i.test(dec.decode(b.subarray(p + 46, p + 46 + nl)))) {
+        var start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = b.subarray(start, start + size);
+        jobs.push(method === 0 ? Promise.resolve(data)
+          : method === 8 && window.DecompressionStream ? new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function (a) { return new Uint8Array(a); })
+          : Promise.reject(new Error('unsupported zip')));
+      }
+      p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    }
+    if (!jobs.length) return Promise.reject(new Error('no chat text in the zip'));
+    return Promise.all(jobs).then(function (parts) { return parts.map(function (x) { return dec.decode(x); }).join('\n'); });
+  }
+
   // The AI reads a free-text WhatsApp message against the catalogue and returns a draft.
   function orderSystem() {
     var cat = CAT.producers.map(function (p) {
@@ -519,6 +549,13 @@
     }
     var f = document.getElementById('paste');
     f.onsubmit = function (ev) { ev.preventDefault(); doImport(form(f).text); };
+    var cf = document.getElementById('chatfile');
+    document.getElementById('chatbtn').onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); cf.click(); } };
+    cf.onchange = function () {
+      var file = cf.files && cf.files[0];
+      if (!file) return;
+      readChatFile(file).then(doImport, function (err) { flash(L('Could not read {file} ({why}).', { file: file.name, why: err.message }), true); render(); });
+    };
     var ob = document.getElementById('ob');
     ob.onclick = function () {
       var sent = get(K('lb.outbox'), []);

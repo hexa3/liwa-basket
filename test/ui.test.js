@@ -515,7 +515,7 @@ test('guided tour follows the producer the customer picks, speaks Arabic, never 
   assert.ok(!boot(null, null, { shipped: true, demo: true, role: 'customer', tour: true, hash: '#/p/P01?src=stall' }).$('.tour'));
 });
 
-test('a judge\'s own test order flows from the visitor screens through the inbox to the Liwa Run', { skip }, () => {
+test('a judge\'s own test order flows from the visitor screens through the inbox to the Liwa Run', { skip }, async () => {
   let t = Date.UTC(2026, 11, 18, 14);
   const b = boot(() => t);
   const { go, $, set, submit, errors } = b;
@@ -535,6 +535,19 @@ test('a judge\'s own test order flows from the visitor screens through the inbox
   go('#/run');
   assert.match($('.stats').textContent, /1parcels/);
   assert.match($('#view').textContent, /2 × Khalas dates \(1 kg\)/);
+  // the hub opens WhatsApp's own "Export chat" file instead of pasting: every order in it is imported
+  go('#/order/P01'); f = $('#ord'); set(f, 'q_k1', 1); submit(f);
+  const key = Object.keys(b.w.localStorage).find(k => /outbox/.test(k));
+  const sent = JSON.parse(b.w.localStorage.getItem(key)); b.w.localStorage.setItem(key, '[]');
+  const chat = '18/12/2026, 18:00 - Messages and calls are end-to-end encrypted.\n' +
+    sent.map(m => m.split('\n').map((l, i) => (i ? '' : '18/12/2026, 18:01 - Judge: ') + l).join('\n')).join('\n') + '\n';
+  go('#/hub');
+  const input = $('#chatfile');
+  assert.match($('#chatbtn').textContent, /Open a chat export/);
+  Object.defineProperty(input, 'files', { value: [new b.w.File([chat], 'WhatsApp Chat with Liwa Basket hub.txt', { type: 'text/plain' })] });
+  input.dispatchEvent(new b.w.Event('change'));
+  for (let i = 0; i < 50 && !/Imported/.test(($('.flash') || {}).textContent || ''); i++) await new Promise(r => setTimeout(r, 10));
+  assert.match($('.flash').textContent, /Imported 1 order\(s\)/);
   assert.deepStrictEqual(errors, []);
 });
 

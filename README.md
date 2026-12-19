@@ -6,6 +6,8 @@
 
 For three weeks of Liwa International Festival (11 Dec 2026 to 2 Jan 2027), home producers from Liwa and Mezaira'a meet more new customers than in months of normal trading. Then the visitors drive home to Abu Dhabi and Dubai, and most of that value leaves with them: many products carry no contact details, few producers have an online shop, and delivery from Liwa is hard to arrange.
 
+That is our reading of the problem, from the festival's scale (274,440 visitors to Liwa Village at the last edition, [estimated-impact.md](docs/estimated-impact.md)) and from how producers sell today ([existing-solutions.md](docs/existing-solutions.md)). No producer has confirmed it to us yet, and it is the first thing we will ask the producers we sign up.
+
 Liwa Basket keeps the link alive, using what every visitor already has: a phone camera and WhatsApp.
 
 ## Final submission
@@ -54,7 +56,7 @@ On 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking fo
 
 ```
  STALL                          HOME (Abu Dhabi, Dubai…)          LIWA HUB (young people of Liwa)
- QR card on the stall     ──►   producer page, saved              paste the WhatsApp chat into the inbox
+ QR card on the stall     ──►   producer page, saved              open the exported WhatsApp chat in the inbox
  QR sticker on products         "Order again" any time      ──►   confirm with the producer
  scan → save → WhatsApp         order sent on WhatsApp            weekly Liwa Run: packing list,
  hub gets name + number         pay on delivery                   drops per emirate, youth pay
@@ -62,7 +64,7 @@ On 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking fo
 
 1. **Connect at the stall.** Each producer gets a printed QR card and small QR stickers for their packs. Scanning opens the producer's page in Arabic or English. The visitor taps **Save**, WhatsApp opens with a short message to the hub, and pressing send gives the hub their name, emirate and number. No app, no account, no password. Visitors who'd rather not scan are added by a stall helper.
 2. **Reorder from home.** The page stays on the visitor's phone under **My producers**. They pick quantities with + and − buttons, see the delivery fee, total and the day the next run leaves Liwa, and send the order on WhatsApp in their language. Payment is on delivery. Products that would spoil on the trip are hidden automatically, based on each product's shelf life.
-3. **The weekly Liwa Run.** Every message ends with a machine-readable line (`#LB1|O|LB-7K2QX|P02|…`). The hub selects the chat, pastes it into the **Inbox**, and the orders appear. Importing the same messages twice adds nothing, and order references carry a check symbol, so corrupted ones are rejected. **Liwa Run** gives the packing list per producer, drops grouped by emirate with the cash to collect, and what each packer and runner earns.
+3. **The weekly Liwa Run.** Every message ends with a machine-readable line (`#LB1|O|LB-7K2QX|P02|…`). The hub exports the chat from WhatsApp (**Export chat**, without media: a `.txt` on Android, a `.zip` on iPhone) and opens the file in the **Inbox**, and every order in it appears at once; selecting messages and pasting them works too. Importing the same messages twice adds nothing, and order references carry a check symbol, so corrupted ones are rejected. **Liwa Run** gives the packing list per producer, drops grouped by emirate with the cash to collect, and what each packer and runner earns.
 
 ### Why WhatsApp is the backend
 
@@ -85,6 +87,17 @@ The challenge asks for "real repeat orders from real customers", so that is exac
 **Targets:** 300 visitors connected, 40 repeat orders, AED 4,000 in repeat sales, 2 completed Liwa Runs.
 
 Full method: [docs/how-we-measure.md](docs/how-we-measure.md)
+
+## Running Liwa Basket for real: who runs it, what it costs, who benefits
+
+| | |
+|---|---|
+| **Who runs it** | A hub team of 3 to 4 young people from Liwa: they run the hub WhatsApp, import orders, confirm with producers, pack, and deliver or hand over to a courier. 1 or 2 stall helpers on the busiest evenings. Producers show the card and bring stock to the hub before each run; our team keeps the catalogue, printing and results ([how-we-measure.md](docs/how-we-measure.md)). This is our plan, not an agreement: no producer has signed up and no hub team has been recruited yet. We have emailed Liwa Dates Co and Al Ghadeer UAE Crafts (see "Partners we've contacted"). |
+| **What the app costs** | Nothing to host: it is a static site on GitHub Pages and Netlify's free tier, with no server, no database and no payment gateway. Contacts and orders travel as ordinary WhatsApp messages to the hub number. The optional AI assistant is off by default and only costs anything if the hub turns it on with its own API key. |
+| **What it needs on the ground** | A phone with WhatsApp for the hub number, printed QR stall cards and pack stickers for each producer, and a car for the weekly Liwa Run, or a courier from Mezaira'a when a run is too small. Delivery fees, run day, order cutoff, free-delivery threshold and youth pay are all set in **Team → Setup**. |
+| **Who pays** | The customer pays the product price plus a delivery fee (AED 20 to 30 per order, free over AED 300), cash or card on delivery. Liwa Basket takes no commission. In our example run of 30 orders to 25 doors, about AED 600 in delivery fees covers AED 150 packer pay, AED 250 runner pay and about AED 200 fuel ([how-we-measure.md](docs/how-we-measure.md)). That break-even is our estimate until the first run. |
+| **Who benefits** | Producers in Liwa and Mezaira'a, who keep the full price and a list of customers they met at the stall; young people of Liwa, paid AED 5 per parcel packed and AED 10 per drop (about AED 530 in our middle case for one season, **projected**, [estimated-impact.md](docs/estimated-impact.md)); and customers in Abu Dhabi, Dubai and Al Ain, who can keep buying from Al Dhafra after they drive home. |
+| **After the hackathon** | Liwa Basket is open source (MIT). Any hub can host its own copy for free and set its own producers, prices, fees and WhatsApp number in **Setup**, with no code changes. |
 
 ## AI assistant (optional)
 
@@ -151,6 +164,8 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - **Setup** screen: the hub sets its own producers, products, prices and WhatsApp number.
 - Stall cards printed from the demo open the demo on any phone that scans them.
 - **Repeat this order** on **My producers**, because a tester who buys often wanted more to do in the app.
+- The hub inbox opens WhatsApp's own **Export chat** file (`.txt` on Android, `.zip` on iPhone) and imports every order in it at once, instead of copying and pasting messages.
+- "Running Liwa Basket for real": who runs it, what it costs and who benefits, in one table.
 - [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team on 14 December, and what comes next because of them.
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected repeat sales, with sources and assumptions.
 - Partners we've contacted, in [docs/partnership/](docs/partnership/).
