@@ -45,9 +45,11 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 - **Not started yet:** we have not signed up real producers, so someone who signs in sees none yet. **Try the demo** shows five sample producers and a sample week of orders, with a "Demo mode" bar on every screen, so the whole flow can be tried. Orders already reach the hub WhatsApp, +971 56 123 0200. A test order run through every step on the live app, from a scanned stall card to the Liwa Run drop list, is written up with what worked and what could not be done yet in [docs/order-test.md](docs/order-test.md).
 - **Estimated impact:** AED 4,000 in repeat sales to Liwa producers in one season, **projected** (middle case, not measured). Sources and calculations: [docs/estimated-impact.md](docs/estimated-impact.md).
 
-## Partners we've contacted
+## Partnership
 
-On 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking for their support. No replies yet as of 17 December.
+No confirmed partnership at submission.
+
+Outreach sent, for context only (this is not a partnership): on 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking for their support. Neither has confirmed working with us.
 
 ## Two-minute tour for judges
 
@@ -112,7 +114,7 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md)
 
 | | |
 |---|---|
-| **Who runs it** | A hub team of 3 to 4 young people from Liwa: they run the hub WhatsApp, import orders, confirm with producers, pack, and deliver or hand over to a courier. 1 or 2 stall helpers on the busiest evenings. Producers show the card and bring stock to the hub before each run; our team keeps the catalogue, printing and results ([how-we-measure.md](docs/how-we-measure.md)). This is our plan, not an agreement: no producer has signed up and no hub team has been recruited yet. We have emailed Liwa Dates Co and Al Ghadeer UAE Crafts (see "Partners we've contacted"). |
+| **Who runs it** | A hub team of 3 to 4 young people from Liwa: they run the hub WhatsApp, import orders, confirm with producers, pack, and deliver or hand over to a courier. 1 or 2 stall helpers on the busiest evenings. Producers show the card and bring stock to the hub before each run; our team keeps the catalogue, printing and results ([how-we-measure.md](docs/how-we-measure.md)). This is our plan, not an agreement: no producer has signed up and no hub team has been recruited yet. We have only emailed Liwa Dates Co and Al Ghadeer UAE Crafts (outreach, see "Partnership"). |
 | **What the app costs** | Nothing to host: it is a static site on GitHub Pages and Netlify's free tier, with no server, no database and no payment gateway. Contacts and orders travel as ordinary WhatsApp messages to the hub number. The optional AI assistant is off by default and only costs anything if the hub turns it on with its own API key. |
 | **What it needs on the ground** | A phone with WhatsApp for the hub number, printed QR stall cards and pack stickers for each producer, and a car for the weekly Liwa Run, or a courier from Mezaira'a when a run is too small. Delivery fees, run day, order cutoff, free-delivery threshold and youth pay are all set in **Team → Setup**. |
 | **Who pays** | The customer pays the product price plus a delivery fee (AED 20 to 30 per order, free over AED 300), cash or card on delivery. Liwa Basket takes no commission. In our example run of 30 orders to 25 doors, about AED 600 in delivery fees covers AED 150 packer pay, AED 250 runner pay and about AED 200 fuel ([how-we-measure.md](docs/how-we-measure.md)). That break-even is our estimate until the first run. |
@@ -189,7 +191,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - [docs/existing-solutions.md](docs/existing-solutions.md): a side-by-side of what each existing channel does, and the four parts only Liwa Basket puts together.
 - [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team on 14 December, and what comes next because of them.
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected repeat sales, with sources and assumptions.
-- Partners we've contacted, in [docs/partnership/](docs/partnership/).
+- Outreach emails to Liwa Dates Co and Al Ghadeer UAE Crafts on 17 December. No partnership: neither has confirmed working with us.
 - A 3-minute demo video, linked at the top of this README.
 - [docs/order-test.md](docs/order-test.md): one test order carried through every step on the live app, labelled as a test.
 - 34 automated tests, all passing.
