@@ -71,9 +71,19 @@ Name: Claude test (not a real customer)
 |---|---|---|
 | ![](order-test/6-hub-import.png) | ![](order-test/7-liwa-run.png) | ![](order-test/8-liwa-run-drop.png) |
 
+## Later the same evening: a real WhatsApp send and a real chat export
+
+The steps above recorded the WhatsApp links instead of sending them. On 19 December 2026, in the evening, the team closed that gap with a second test order from the live app (demo mode, sample producer *Liwa Date Farm*):
+
+1. The live app wrote two messages to the hub number, +971 56 123 0200: a contact message and order **LB-EUBF4** (1 × Khalas dates, AED 60 with delivery, name "Hub check (test, not a customer)"). Both start with "(Demo, not a real order or contact)".
+2. A team member sent both from their own WhatsApp account. They **arrived on the hub phone**.
+3. On the hub phone, the team exported that chat with WhatsApp's **Export chat** and opened the file in the live app's **Inbox → Open a chat export**. The import **worked**.
+
+This was checked by the team on their own phones, not by Claude; the exported chat file is not in the repo. It is still a test: a sample producer, a test name, nothing paid or delivered.
+
 ## What we could not do, and why
 
-- **Send the messages on WhatsApp.** The test browser has no WhatsApp account, so the app's WhatsApp links were recorded instead of opened. On a real phone, the visitor presses send in WhatsApp; nothing in the app changes.
+- **Send the messages on WhatsApp, in this first run.** The test browser has no WhatsApp account, so the app's WhatsApp links were recorded instead of opened. The team later sent a second test order from a real WhatsApp account and imported the real chat export (see above).
 - **Use a real producer.** None has signed up yet, so the order went to a sample producer in the demo. A real producer would set up their shop under **My shop** and send it to the team, or the team would add them in **Setup**. Their stall card would then point to the live app without `?demo`.
 - **Sign in as a real customer.** Google sign-in needs a person, so the customer used the demo, which opens without an account when a demo stall card is scanned.
 - **Deliver and get paid.** There is no driver, no stock and no customer. The Liwa Run would leave on Thursday 24 December. Delivery and payment can only be shown once a real producer and a real customer take part.
@@ -83,4 +93,4 @@ Name: Claude test (not a real customer)
 
 It shows that the live app carries one order through every step the team controls. A stall card's QR code opens the producer's page on a phone with nothing installed. The order is priced with delivery and the run day, and written into a WhatsApp message addressed to the hub number. Repeat this order refills it. The hub turns a WhatsApp chat export into the order and plans the run around it.
 
-It does not show a real producer, a real customer, a sent message, a delivery or a payment. Those are still the next step: [user-tests.md](user-tests.md) and the README say plainly that no real producer has signed up yet.
+With the evening check, it also shows a real WhatsApp message reaching the hub number and a real chat export importing. It does not show a real producer, a real customer, a delivery or a payment. Those are still the next step: [user-tests.md](user-tests.md) and the README say plainly that no real producer has signed up yet.

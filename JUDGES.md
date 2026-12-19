@@ -18,7 +18,7 @@
 
 **Continue with Google** is for real customers and producers. No real producer has joined yet, so signed in, the list is empty.
 
-A test order we carried through every step on the live app, from a scanned stall card to the Liwa Run drop list, is written up in [docs/order-test.md](docs/order-test.md). It is a test: nothing was sent, paid or delivered.
+A test order we carried through every step on the live app, from a scanned stall card to the Liwa Run drop list, is written up in [docs/order-test.md](docs/order-test.md). It is a test: nothing was paid or delivered. A second test order was later sent on real WhatsApp to the hub number and imported from a real chat export.
 
 ## Proof it works
 
@@ -153,14 +153,14 @@ Where to see it in the code:
 | Orders, customers and runs in the demo | Sample data | A sample week, kept apart from real records. |
 | Real producers | Planned | None has signed up. Signed in, the producer list is empty. |
 | Producer screens: My shop, Stall card, My orders | Live | Work in the demo and signed in. No real producer has used them. |
-| Hub inbox: paste, chat export (.txt / .zip), import from this device | Live | Tested with a chat export file we wrote in WhatsApp's Android format ([docs/order-test.md](docs/order-test.md)); not yet with a real exported chat. |
+| Hub inbox: paste, chat export (.txt / .zip), import from this device | Live | Tested with a real WhatsApp chat export from the hub phone on 19 December 2026 (test order LB-EUBF4, checked by the team), and earlier with a file we wrote in WhatsApp's Android format: [docs/order-test.md](docs/order-test.md). |
 | Test order LB-ZU9FD, stall card to Liwa Run drop list | Simulated or replayed | A test on the live app on 19 December 2026, two browser profiles, test customer name. No WhatsApp message was sent, nothing was paid or delivered: [docs/order-test.md](docs/order-test.md). |
 | Liwa Run: packing list, drops by emirate, youth pay | Live (code), Sample data (orders) | Computed from the sample orders. No run has happened. |
 | Delivery and payment on delivery | Planned | No order has been delivered or paid. |
 | Break-even of a 30-order run | Planned | Our estimate, not measured: [docs/how-we-measure.md](docs/how-we-measure.md). |
 | Results and Evidence report | Sample data | The code is live; every number shown comes from sample data. |
 | Estimated impact (AED 4,000 in repeat sales) | Planned | A projection, not measured: [docs/estimated-impact.md](docs/estimated-impact.md). |
-| Hub WhatsApp number | Live | +971 56 123 0200 is in `app/catalog.js`. No real order has been received on it. |
+| Hub WhatsApp number | Live | +971 56 123 0200 is in `app/catalog.js`. A test order (LB-EUBF4) sent from another WhatsApp account arrived on it on 19 December 2026. No real customer order has been received. |
 | Setup: hub edits producers, prices, fees, number | Live | Shares by link or a new `catalog.js`. |
 | Google sign-in | Live | Tested by the team. Signed-in users see only real producers (none yet). |
 | Arabic version, guided tour per role | Live | Every screen. |
