@@ -168,7 +168,7 @@ Where to see it in the code:
 | Works offline | Live | Service worker cache; tested with the browser set to offline. |
 | AI assistant (draft orders from free-text messages) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic message (screen 11). Staff check every draft before it is added. The automated tests mock the AI so they run offline and free; the live AI was tested by hand on 19 December 2026. |
 | Malayalam and Filipino visitor pages | Planned | Asked for by a tester; not built. |
-| User tests | Live | Two people outside the team, in recorded video calls on 14 December 2026: [docs/user-tests.md](docs/user-tests.md). A regular visitor who goes to Liwa every December, and a university student new to the UAE. |
+| User tests | Live | Four people outside the team, on their own phones: a regular December visitor to Liwa and a university student new to the UAE in recorded video calls on 14 December 2026, and two people in person on 19 December 2026 who asked not to be named. Their words and what we changed: [docs/user-tests.md](docs/user-tests.md). |
 | Automated tests | Live | 34 tests, all passing on 19 December 2026. |
 
 ## Partnership
