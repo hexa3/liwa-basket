@@ -140,6 +140,7 @@
       myProducers: 'My Liwa producers', noProducers: 'No producers are listed yet. When you meet a Liwa Basket producer at the festival, scan the QR card on their stall and their page opens here.',
       orderAgain: 'Order again', noneSaved: 'No producers saved yet. Scan the QR code at a stall, or <a href="#/home">browse producers</a>.',
       myOrders: 'My orders', ref: 'Ref', producer: 'Producer', total: 'Total', sentCol: 'Sent',
+      repeatOrder: 'Repeat this order', repeated: 'Your last order is filled in. Check it, then send.', repeatGone: 'No longer available, so left out:',
       product: 'Product', price: 'Price', qty: 'Qty', name: 'Name', emirate: 'Emirate', area: 'Area / landmark', areaPh: 'e.g. Khalifa City A',
       products: 'Products', delivery: 'Delivery', free: ' (free)', chooseQty: 'Choose quantities above.', chooseOne: 'Choose at least one product.',
       sendOrder: 'Send order on WhatsApp', payLeaves: 'Pay cash or card on delivery. Leaves Liwa',
@@ -160,6 +161,7 @@
       myProducers: 'منتجاتي من ليوا', noProducers: 'ما في منتجين في القائمة بعد. إذا قابلت منتجًا من سلة ليوا في المهرجان، امسح بطاقة QR على بسطته وتفتح صفحته هنا.',
       orderAgain: 'اطلب مرة ثانية', noneSaved: 'ما حفظت أي منتج بعد. امسح رمز QR في البسطة، أو <a href="#/home">تصفّح المنتجين</a>.',
       myOrders: 'طلباتي', ref: 'الرقم', producer: 'المنتج', total: 'المجموع', sentCol: 'أُرسل',
+      repeatOrder: 'كرّر هذا الطلب', repeated: 'طلبك السابق جاهز. راجعه ثم أرسله.', repeatGone: 'غير متوفر الآن، فما أضفناه:',
       product: 'المنتج', price: 'السعر', qty: 'الكمية', name: 'الاسم', emirate: 'الإمارة', area: 'المنطقة / علامة مميزة', areaPh: 'مثال: مدينة خليفة أ',
       products: 'المنتجات', delivery: 'التوصيل', free: ' (مجاني)', chooseQty: 'اختر الكميات من فوق.', chooseOne: 'اختر منتجًا واحدًا على الأقل.',
       sendOrder: 'أرسل الطلب على واتساب', payLeaves: 'الدفع نقدًا أو بالبطاقة عند الاستلام. تطلع من ليوا',
@@ -265,7 +267,9 @@
     }).join('');
     var sent = me.sent.slice().reverse().map(function (s) {
       var p = C.producer(CAT, s.producer);
-      return '<tr><td dir="ltr">' + e(s.ref) + '</td><td>' + e(p ? pname(p) : s.producer) + '</td><td class="num">' + vaed(s.total) + '</td><td>' + vdate(s.at) + '</td></tr>';
+      // orders sent since quantities were kept can be repeated in one tap; the customer still checks and sends
+      var again = p && s.items ? '<a class="btn small again" href="#/order/' + e(s.producer) + '?again=' + encodeURIComponent(s.ref) + '">' + T('repeatOrder') + '</a>' : '';
+      return '<tr><td dir="ltr">' + e(s.ref) + '</td><td>' + e(p ? pname(p) : s.producer) + (again ? '<br>' + again : '') + '</td><td class="num">' + vaed(s.total) + '</td><td>' + vdate(s.at) + '</td></tr>';
     }).join('');
     return sampleNote() + '<h1>' + T('myProducers') + '</h1>' +
       (list ? '<div class="plist">' + list + '</div>' : '<div class="card muted">' + T('noneSaved') + '</div>') +
@@ -273,17 +277,29 @@
   };
   routes.me.bind = bindLang;
 
-  routes.order = function (code) {
+  routes.order = function (code, q) {
     var p = C.producer(CAT, code);
     if (!p) return '<p>' + T('notFound') + (ACC.demoLink && !DEMO ? ' ' + T('fromDemo') : '') + '</p>';
     var days = daysToRun();
-    var rows = p.products.filter(function (x) { return C.canShip(x, days); }).map(function (x) {
+    var ship = p.products.filter(function (x) { return C.canShip(x, days); });
+    // "Repeat this order": fill in the quantities of an earlier order, leaving out what can't ship now
+    var prev = q && q.again ? me.sent.find(function (s) { return s.ref === q.again && s.producer === code && s.items; }) : null;
+    var fill = {}, gone = [];
+    if (prev) Object.keys(prev.items).forEach(function (id) {
+      var x = ship.find(function (y) { return y.id === id; });
+      if (x) fill[id] = Math.min(50, prev.items[id]); else {
+        var any = p.products.find(function (y) { return y.id === id; });
+        gone.push(any ? prname(any) : id);
+      }
+    });
+    var note = prev ? '<div class="note">' + T('repeated') + (gone.length ? ' ' + T('repeatGone') + ' ' + e(gone.join(', ')) + '.' : '') + '</div>' : '';
+    var rows = ship.map(function (x) {
       return '<tr><td>' + e(prname(x)) + '<br><bdi class="muted small">' + e(x.unit) + '</bdi></td><td class="num">' + vaed(x.price) +
         '</td><td class="num"><div class="stepper"><button type="button" class="small ghost" data-step="-1" data-for="q_' + x.id + '">−</button>' +
-        '<input class="qty" name="q_' + x.id + '" type="number" min="0" max="50" value="0" inputmode="numeric">' +
+        '<input class="qty" name="q_' + x.id + '" type="number" min="0" max="50" value="' + (fill[x.id] || 0) + '" inputmode="numeric">' +
         '<button type="button" class="small ghost" data-step="1" data-for="q_' + x.id + '">+</button></div></td></tr>';
     }).join('');
-    return flashHTML() + sampleNote() + prodHead(p) +
+    return flashHTML() + sampleNote() + prodHead(p) + note +
       '<form id="ord"><div class="card"><table><tr><th>' + T('product') + '</th><th class="num">' + T('price') + '</th><th class="num">' + T('qty') + '</th></tr>' + rows + '</table></div>' +
       '<div class="card"><div class="grid"><label>' + T('name') + '<input name="name" required autocomplete="name" value="' + e(me.name) + '"></label>' +
       '<label>' + T('whatsapp') + '<input name="phone" type="tel" required autocomplete="tel" value="' + e(me.phone) + '" dir="ltr"></label>' +
@@ -326,7 +342,7 @@
       if (me.saved.indexOf(code) < 0) me.saved.push(code);
       var ord = { ref: C.orderRef(), producer: code, name: me.name, phone: me.phone, emirate: me.emirate, area: me.area, at: Date.now() };
       var text = C.orderMessage(ord, pr, p.name, me.lang);
-      me.sent.push({ ref: ord.ref, producer: code, total: pr.total, at: ord.at, text: text });
+      me.sent.push({ ref: ord.ref, producer: code, total: pr.total, at: ord.at, text: text, items: it });
       saveMe(); outbox(text);
       location.hash = '#/sent/' + ord.ref;
       window.open(C.waLink(S.hubWhatsApp, waText(text)), '_blank');

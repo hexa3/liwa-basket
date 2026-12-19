@@ -11,13 +11,18 @@ People outside the team who used Liwa Basket themselves, on their own phones. Ro
 
 Both sessions were recorded, and each tester wrote their own feedback for Milestone 3.
 
+## What we changed because of them
+
+| They said | We changed |
+|---|---|
+| A frequent buyer wants more to do in the app. | **Repeat this order** on **My producers → My orders**: one tap fills in an earlier order, leaving out anything that can no longer ship, and the customer checks it and sends it on WhatsApp as usual. |
+
 ## What comes next because of them
 
-These are not built yet.
+This is not built yet.
 
 | They said | What comes next |
 |---|---|
-| A frequent buyer wants more to do in the app. | Features for frequent buyers, starting with one-tap "repeat my last order". |
 | Many visitors speak neither Arabic nor English. | Visitor pages in Malayalam and Filipino, each checked by a native speaker before it goes live. |
 
 ## Not tested yet
@@ -26,4 +31,4 @@ We have not signed up real producers yet. **Try the demo** shows five sample pro
 
 ## Adding a session
 
-Add one row per person to the table above: date, role (no names), how they used it, and what they said in their own words. Add a row under "What comes next" when a session points to a change. The app's **User tests** screen keeps the same notes on the phone, for the evidence report.
+Add one row per person to the table above: date, role (no names), how they used it, and what they said in their own words. Add a row under "What we changed" when a session leads to a change, or under "What comes next" when the change is not built yet. The app's **User tests** screen keeps the same notes on the phone, for the evidence report.

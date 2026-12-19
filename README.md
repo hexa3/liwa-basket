@@ -26,7 +26,7 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 
 - **Working:** every screen in Arabic and English (customer, producer and team), save and reorder on WhatsApp, the hub inbox, Liwa Run lists, results and the evidence report. The hub sets its own producers, products, prices and WhatsApp number in **Setup**. A guided tour opens on the first visit. 34 automated tests pass, including scanning every printed QR card.
 - **Tested with real people:** two people outside the team used Liwa Basket on their own phones in recorded video calls on 14 December: a regular visitor who goes to Liwa every December, and a university student who recently moved to the UAE. Both found it simple, with nothing confusing or slow, and the regular visitor would use it on their next trip to Liwa.
-- **Next, because of them:** one wanted more to do in the app as a frequent buyer, and the other pointed out that many visitors speak neither Arabic nor English. So features for frequent buyers, and pages in Malayalam and Filipino, come next. They are not built yet. Details: [docs/user-tests.md](docs/user-tests.md).
+- **Changed because of them:** one wanted more to do in the app as a frequent buyer, so **My producers → My orders** now has a one-tap **Repeat this order**: it fills in the earlier order for the customer to check and send. The other pointed out that many visitors speak neither Arabic nor English, so pages in Malayalam and Filipino come next; they are not built yet. Details: [docs/user-tests.md](docs/user-tests.md).
 - **Not started yet:** we have not signed up real producers, so someone who signs in sees none yet. **Try the demo** shows five sample producers and a sample week of orders, with a "Demo mode" bar on every screen, so the whole flow can be tried. Orders already reach the hub WhatsApp, +971 56 123 0200.
 - **Estimated impact:** AED 4,000 in repeat sales to Liwa producers in one season, **projected** (middle case, not measured). Sources and calculations: [docs/estimated-impact.md](docs/estimated-impact.md).
 
@@ -142,6 +142,20 @@ test/ui.test.js      end-to-end tests of the real page, including Setup and scan
 test/fixtures/       an example catalogue the tests order from
 docs/                how we measure it, what already exists, AI tools used, pitch deck
 ```
+
+## Changes since Milestone 3
+
+- Customers, producers and the hub team each get their own screens and guided tour, in English and Arabic.
+- Sign in with Google, or press **Try the demo** to see five example producers kept apart from real data, with a Demo mode bar on every screen. A privacy page is linked from the first screen.
+- Producers set up their own shop and stall card, and send it to the team in one tap.
+- **Setup** screen: the hub sets its own producers, products, prices and WhatsApp number.
+- Stall cards printed from the demo open the demo on any phone that scans them.
+- **Repeat this order** on **My producers**, because a tester who buys often wanted more to do in the app.
+- [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team on 14 December, and what comes next because of them.
+- [docs/estimated-impact.md](docs/estimated-impact.md): projected repeat sales, with sources and assumptions.
+- Partners we've contacted, in [docs/partnership/](docs/partnership/).
+- A 3-minute demo video, linked at the top of this README.
+- 34 automated tests, all passing.
 
 ## Changes since check-in 2
 

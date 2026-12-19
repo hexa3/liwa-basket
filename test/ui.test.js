@@ -70,6 +70,20 @@ test('visitor saves at the stall, reorders from home, hub delivers, results coun
   submit(f);
   assert.match($('h1').textContent, /Order LB-/);
 
+  // a frequent buyer repeats the order in one tap; it is filled in, not sent
+  go('#/me');
+  const again = $('a[href*="?again="]');
+  assert.ok(again, 'My orders offers Repeat this order');
+  assert.match(again.textContent, /Repeat this order/);
+  const before = opened.length;
+  go(again.getAttribute('href')); f = $('#ord');
+  assert.match($('.note').textContent, /last order is filled in/);
+  assert.strictEqual(f.querySelector('[name="q_h1"]').value, '1');
+  assert.strictEqual(f.querySelector('[name="q_h3"]').value, '1');
+  assert.match($('#sum').textContent, /Total.*AED 265/);
+  assert.strictEqual(opened.length, before, 'nothing is sent until the customer presses Send');
+  go('#/me');
+
   go('#/hub'); $('#ob').click();
   assert.match($('.flash').textContent, /Imported 1 order\(s\), 1 new connection\(s\), 1 new customer/);
   $('[data-adv]').click(); // confirm

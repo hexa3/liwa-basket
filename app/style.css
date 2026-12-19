@@ -500,3 +500,4 @@ body[data-role=team] nav a:not([data-role~=team]) { display: none; }
 /* codes and order numbers keep their own direction inside Arabic sentences */
 #view code { direction: ltr; unicode-bidi: isolate; }
 #view td[dir="ltr"] { white-space: nowrap; }
+.btn.small.again { display: inline-block; margin-top: 6px; }
