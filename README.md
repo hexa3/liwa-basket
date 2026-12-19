@@ -28,7 +28,7 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 |---|---|
 | Guide for judges | [JUDGES.md](JUDGES.md) |
 | Live app | https://hexa3.github.io/liwa-basket/app/ |
-| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) |
+| Demo video (2:45) | [Watch on Google Drive](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) |
 | Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
 | What already exists | [docs/existing-solutions.md](docs/existing-solutions.md), with a side-by-side of what each one does and what only Liwa Basket does |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
@@ -42,7 +42,7 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 - **Working:** every screen in Arabic and English (customer, producer and team), save and reorder on WhatsApp, the hub inbox (it opens WhatsApp's chat export and imports every order at once), Liwa Run lists, results and the evidence report. The hub sets its own producers, products, prices and WhatsApp number in **Setup**. A guided tour opens on the first visit. 34 automated tests pass, including scanning every printed QR card.
 - **Tested with real people:** two people outside the team used Liwa Basket on their own phones in recorded video calls on 14 December: a regular visitor who goes to Liwa every December, and a university student who recently moved to the UAE. Both found it simple, with nothing confusing or slow, and the regular visitor would use it on their next trip to Liwa.
 - **Changed because of them:** one wanted more to do in the app as a frequent buyer, so **My producers → My orders** now has a one-tap **Repeat this order**: it fills in the earlier order for the customer to check and send. The other pointed out that many visitors speak neither Arabic nor English, so pages in Malayalam and Filipino come next; they are not built yet. Details: [docs/user-tests.md](docs/user-tests.md).
-- **Not started yet:** we have not signed up real producers, so someone who signs in sees none yet. **Try the demo** shows five sample producers and a sample week of orders, with a "Demo mode" bar on every screen, so the whole flow can be tried. Orders already reach the hub WhatsApp, +971 56 123 0200. A test order run through every step on the live app, from a scanned stall card to the Liwa Run drop list, is written up with what worked and what could not be done yet in [docs/order-test.md](docs/order-test.md).
+- **Not started yet:** we have not signed up real producers, so someone who signs in sees none yet. **Try the demo** shows five sample producers and a sample week of orders, with a "Demo mode" bar on every screen, so the whole flow can be tried. Orders are sent on WhatsApp to the hub number, +971 56 123 0200; no real order has come in yet, since no real producer has joined. A test order run through every step on the live app, from a scanned stall card to the Liwa Run drop list, is written up with what worked and what could not be done yet in [docs/order-test.md](docs/order-test.md).
 - **Estimated impact:** AED 4,000 in repeat sales to Liwa producers in one season, **projected** (middle case, not measured). Sources and calculations: [docs/estimated-impact.md](docs/estimated-impact.md).
 
 ## Partnership
@@ -123,7 +123,7 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md)
 
 ## AI assistant (optional)
 
-Many customers will skip the app and just send a message: "السلام عليكم، أبي ٢ كيلو تمر خلاص… التوصيل العين". Salla the basket, Liwa Basket's assistant, uses Claude (Anthropic) to read such a message against the catalogue. It drafts the order (producer, products, quantities, emirate, name, number) and a WhatsApp reply in the customer's own language. Hub staff check and edit the draft and press **Add this order**. The order goes through the same import as every other order and is marked `via: ai-draft` in the data, so it can be counted separately.
+Many customers will skip the app and just send a message: "السلام عليكم، أبي ٢ كيلو تمر خلاص… التوصيل العين". Salla the basket, Liwa Basket's assistant, uses Claude (Anthropic) to read such a message against the catalogue. It is **off on the live app**: no team proxy is deployed and no key is set, so judges see the app without it. The tests in this repo use mocked AI replies. It drafts the order (producer, products, quantities, emirate, name, number) and a WhatsApp reply in the customer's own language. Hub staff check and edit the draft and press **Add this order**. The order goes through the same import as every other order and is marked `via: ai-draft` in the data, so it can be counted separately.
 
 Answers are constrained to a fixed JSON shape, products must come from the catalogue, and nothing is saved or sent without a person. Without AI the app works exactly as before, including offline.
 
@@ -163,6 +163,8 @@ The `app/catalog.js` in this repository has the hub number, the default fees and
 
 ```
 app/index.html       shell and navigation
+app/account.js       first screen: role, then Continue with Google or Try the demo; real and demo data kept apart
+app/tour.js          guided tour for each role
 app/app.js           screens: visitor, producer and team (inbox, run, cards, results, user tests, report, setup, data)
 app/i18n.js          Arabic for the producer and team screens (visitor screens keep theirs in app.js)
 app/core.js          pure logic: pricing, shelf life, run dates, WhatsApp messages, import, run lists, metrics
