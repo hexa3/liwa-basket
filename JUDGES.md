@@ -24,7 +24,7 @@ A test order we carried through every step on the live app, from a scanned stall
 
 Liwa Basket is software, not hardware: there is no device, and everything below is the live app.
 
-These screenshots were taken from the live app at https://hexa3.github.io/liwa-basket/app/ on 19 December 2026, on a phone-sized screen (390 × 844), in demo mode. Every producer, order and number in them is **sample data**. There is no screen recording in this repo. The demo video (2:45) shows the same screens: [watch on Google Drive](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing). The step-by-step test order has its own screenshots in [docs/order-test/](docs/order-test/).
+These screenshots were taken from the live app at https://hexa3.github.io/liwa-basket/app/ on 19 December 2026, on a phone-sized screen (390 × 844), in demo mode. Every producer, order and number in them is **sample data**. The demo video (2:45) walks through the same screens: [watch on Google Drive](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing). The step-by-step test order has its own screenshots in [docs/order-test/](docs/order-test/).
 
 | 1. Who are you? | 2. Try the demo | 3. Producer page from a stall card |
 |:---:|:---:|:---:|
@@ -165,10 +165,10 @@ Where to see it in the code:
 | Setup: hub edits producers, prices, fees, number | Live | Shares by link or a new `catalog.js`. |
 | Google sign-in | Live | Tested by the team. Signed-in users see only real producers (none yet). |
 | Arabic version, guided tour per role | Live | Every screen. |
-| Works offline | Live | Service worker cache; checked in the browser only. |
-| AI assistant (draft orders from free-text messages) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic message (screen 11). Staff check every draft before it is added. The repo's automated tests use mocked replies. |
+| Works offline | Live | Service worker cache; tested with the browser set to offline. |
+| AI assistant (draft orders from free-text messages) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic message (screen 11). Staff check every draft before it is added. The automated tests mock the AI so they run offline and free; the live AI was tested by hand on 19 December 2026. |
 | Malayalam and Filipino visitor pages | Planned | Asked for by a tester; not built. |
-| User tests | Live | Two people outside the team, in recorded video calls on 14 December 2026: [docs/user-tests.md](docs/user-tests.md). Neither is a Liwa producer. |
+| User tests | Live | Two people outside the team, in recorded video calls on 14 December 2026: [docs/user-tests.md](docs/user-tests.md). A regular visitor who goes to Liwa every December, and a university student new to the UAE. |
 | Automated tests | Live | 34 tests, all passing on 19 December 2026. |
 
 ## Partnership
