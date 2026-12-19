@@ -6,6 +6,8 @@
 
 Tatweer Hackathon · Track 2: Community · "From visitors to opportunity"
 
+**Judges: start with [JUDGES.md](JUDGES.md)**, the 3-minute path, proof, how it works and what is real.
+
 [**Open the live app**](https://hexa3.github.io/liwa-basket/app/) · [Demo video (2:45)](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf) · [Test order, step by step](docs/order-test.md)
 
 <img src="docs/screenshots/hero.png" alt="Liwa Basket on a phone: a producer's page opened from a stall card, the order form, Repeat this order, and the weekly Liwa Run" width="100%">
@@ -24,6 +26,7 @@ Liwa Basket keeps the link alive, using what every visitor already has: a phone 
 
 | | |
 |---|---|
+| Guide for judges | [JUDGES.md](JUDGES.md) |
 | Live app | https://hexa3.github.io/liwa-basket/app/ |
 | Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) |
 | Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
