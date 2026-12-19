@@ -1,8 +1,18 @@
+<div align="center">
+
 # Liwa Basket سلة ليوا
 
-**Tatweer Hackathon · Track 2: Community · "From visitors to opportunity"**
+**The festival ends. The connection to Liwa's producers doesn't.**
 
-**Live app:** https://hexa3.github.io/liwa-basket/app/
+Tatweer Hackathon · Track 2: Community · "From visitors to opportunity"
+
+[**Open the live app**](https://hexa3.github.io/liwa-basket/app/) · [Demo video (2:45)](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf) · [Test order, step by step](docs/order-test.md)
+
+<img src="docs/screenshots/hero.png" alt="Liwa Basket on a phone: a producer's page opened from a stall card, the order form, Repeat this order, and the weekly Liwa Run" width="100%">
+
+<sub>Screens from the live app in demo mode (sample producers), 19 December 2026. Press <b>Try the demo</b> to see the same.</sub>
+
+</div>
 
 For three weeks of Liwa International Festival (11 Dec 2026 to 2 Jan 2027), home producers from Liwa and Mezaira'a meet thousands of festival visitors. Then the visitors drive home to Abu Dhabi and Dubai, and most of that value leaves with them: many products carry no contact details, few producers have an online shop, and delivery from Liwa is hard to arrange.
 
@@ -43,6 +53,13 @@ On 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking fo
 3. As a producer: **My shop** (your products and prices; a new producer sends it to the team on WhatsApp in one tap), **Stall card** (your printable QR card) and **My orders**.
 4. As the team (**Switch role**): **Inbox → Import messages sent from this device** brings in the order you just sent; **Confirm** it, and **Liwa Run** gives the packing list, the drops by emirate and the youth pay. **Results** and **Report** show the funnel from stall visit to reorder.
 5. **Setup** is where the team adds producers, prices and the hub WhatsApp number, or adds a producer's shop from the link they sent.
+
+## More screens
+
+| Producer's stall card | Hub inbox | Arabic, right to left |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/4-stall-card.png" width="230" alt="A producer's printable stall card with QR code, in Arabic and English"> | <img src="docs/screenshots/5-hub.png" width="230" alt="Hub inbox with Open a chat export"> | <img src="docs/screenshots/7-arabic.png" width="230" alt="A producer's page in Arabic"> |
+| Print it, put it on the stall, visitors scan it | Open WhatsApp's chat export: every order imported | Every screen in Arabic and English |
 
 ## Who in Al Dhafra gains, and what they gain
 
@@ -153,7 +170,7 @@ test/core.test.js    unit tests for core.js and qr.js
 test/ai.test.js      tests for the AI request and error handling
 test/ui.test.js      end-to-end tests of the real page, including Setup and scanning every stall card QR code (AI replies mocked)
 test/fixtures/       an example catalogue the tests order from
-docs/                how we measure it, what already exists, AI tools used, pitch deck
+docs/                how we measure it, what already exists, AI tools used, pitch deck, screenshots
 ```
 
 ## Changes since Milestone 3
