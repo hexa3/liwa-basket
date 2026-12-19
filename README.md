@@ -6,7 +6,7 @@
 
 Tatweer Hackathon · Track 2: Community · "From visitors to opportunity"
 
-[**Open the live app**](https://hexa3.github.io/liwa-basket/app/) · [Demo video (2:45)](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf) · [Test order, step by step](docs/order-test.md)
+[**Open the live app**](https://hexa3.github.io/liwa-basket/app/) · [Demo video (2:57)](https://drive.google.com/file/d/1Ug6JamRGvBljyKEtFt0xK9DFqWxHNlzW/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf) · [Test order, step by step](docs/order-test.md)
 
 <img src="docs/screenshots/hero.png" alt="Liwa Basket on a phone: a producer's page opened from a stall card, the order form, Repeat this order, and the weekly Liwa Run" width="100%">
 
@@ -60,6 +60,12 @@ On 17 December 2026 we emailed Liwa Dates Co and Al Ghadeer UAE Crafts asking fo
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/4-stall-card.png" width="230" alt="A producer's printable stall card with QR code, in Arabic and English"> | <img src="docs/screenshots/5-hub.png" width="230" alt="Hub inbox with Open a chat export"> | <img src="docs/screenshots/7-arabic.png" width="230" alt="A producer's page in Arabic"> |
 | Print it, put it on the stall, visitors scan it | Open WhatsApp's chat export: every order imported | Every screen in Arabic and English |
+
+## On a foldable (iPhone Duo)
+
+<img src="docs/screenshots/duo.png" alt="Liwa Basket on an iPhone Duo: closed on the cover screen, opening, and open with two pages either side of the fold" width="100%">
+
+Closed, the iPhone Duo's cover screen is about 382 CSS px wide, so Liwa Basket keeps its phone layout. Opened, the inner screen is about 951 × 620 with the fold down the middle, so every screen turns into two pages with a gap over the fold, and nothing sits on the crease (above: the producer on the left page, products and the order form on the right). The header gets shorter so more of each page fits. Safari only reports the fold (`horizontal-viewport-segments: 2`) behind a feature flag for now, so the app also spots the open screen by its size on a touch screen. Laptops and iPads keep the normal layout. These screens come from Chromium set to the Duo's sizes, not from a real device. Sources: [Apple Newsroom](https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/), [viewport sizes](https://iphoneduobestpractices.com/web/viewport-sizes) and [viewport segments](https://iphoneduobestpractices.com/web/viewport-segments) from iPhone Duo Best Practices.
 
 ## Who in Al Dhafra gains, and what they gain
 
@@ -175,6 +181,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 
 ## Changes since Milestone 3
 
+- Fits foldable phones like the iPhone Duo: the phone layout on the cover screen, two pages with nothing on the fold when it is open. See [On a foldable](#on-a-foldable-iphone-duo).
 - Customers, producers and the hub team each get their own screens and guided tour, in English and Arabic.
 - Sign in with Google, or press **Try the demo** to see five example producers kept apart from real data, with a Demo mode bar on every screen. A privacy page is linked from the first screen.
 - Producers set up their own shop and stall card, and send it to the team in one tap.
