@@ -412,6 +412,16 @@ test('the demo: sample producers and a sample week, one calm demo bar, nothing u
   go('#/home');
   assert.strictEqual($$('.pcard').length, 5);
   assert.match($('.plist').textContent, /Liwa Date Farm/);
+  // search and category filter (a tester asked for them on 19 Dec): by product, in Arabic, by category, no match
+  const shown = () => $$('.pcard').filter(a => !a.hidden).map(a => a.getAttribute('href'));
+  const q = $('#findq'), find = v => { q.value = v; q.dispatchEvent(new w.Event('input')); };
+  find('honey'); assert.deepStrictEqual(shown(), ['#/p/P02']);
+  find('عسل'); assert.deepStrictEqual(shown(), ['#/p/P02']);
+  find('xyzzy'); assert.strictEqual(shown().length, 0); assert.strictEqual($('#nomatch').hidden, false);
+  find(''); assert.strictEqual(shown().length, 5); assert.strictEqual($('#nomatch').hidden, true);
+  $$('#find .cat').find(b => b.textContent === 'Dates').click();
+  assert.deepStrictEqual(shown(), ['#/p/P01']);
+  $$('#find .cat')[0].click(); assert.strictEqual(shown().length, 5);
   // demo messages reach the real hub number, so they say they come from the demo
   go('#/order/P02'); const f = $('#ord');
   set(f, 'q_h1', 1); set(f, 'name', 'Judge'); set(f, 'phone', '0501112222'); submit(f);

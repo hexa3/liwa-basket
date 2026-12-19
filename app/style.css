@@ -198,6 +198,12 @@ nav .sep { align-self: center; font: 700 12px var(--display); text-transform: up
 .hero p { font-size: 18px; font-weight: 600; max-width: 620px; margin: 6px 0 0; }
 
 /* producer cards: coloured paper tickets */
+.find { margin: 0 0 14px; }
+.find input[type=search] { width: 100%; }
+.find .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.find .cat { background: var(--card); color: inherit; box-shadow: 0 3px 0 var(--sand-d); padding: 6px 14px 4px; font-size: 14px; }
+.find .cat.on { background: var(--butter); }
+.pcard[hidden] { display: none; }
 .plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-bottom: 10px; }
 .pcard {
   position: relative; display: flex; flex-direction: column; gap: 2px; padding: 18px 18px 16px; text-decoration: none; color: var(--ink);

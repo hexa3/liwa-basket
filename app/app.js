@@ -128,7 +128,7 @@
   var TXT = {
     en: {
       heroText: 'Loved something at the Liwa festival? Order it again from home. Liwa producers, packed by young people in Liwa, delivered weekly to your door.',
-      producers: 'Producers', nextRun: 'Next delivery leaves Liwa', payOnDelivery: 'Pay on delivery.',
+      producers: 'Producers', searchProducers: 'Search producers or products', allCats: 'All', noMatch: 'No producer matches. Try another word or category.', nextRun: 'Next delivery leaves Liwa', payOnDelivery: 'Pay on delivery.',
       notFound: 'Producer not found.', fromDemo: 'This card was printed from the demo. <a href="#" data-demo>Try the demo</a> to see this producer.', stallOnly: 'stall only',
       savedTitle: 'Saved.', savedText: 'You can order again any time from <a href="#/me">My producers</a>. Add this page to your home screen to find it fast.',
       orderNow: 'Order now', keepInTouch: 'Keep in touch with', whySend: 'We send your details to the Liwa Basket team on WhatsApp so they can deliver your reorders. Nothing else.',
@@ -149,7 +149,7 @@
     },
     ar: {
       heroText: 'أعجبك منتج في مهرجان ليوا؟ اطلبه مرة ثانية من بيتك. منتجات أهل ليوا، يجهّزها شباب ليوا، وتوصلك كل أسبوع.',
-      producers: 'المنتجون', nextRun: 'التوصيلة الجاية تطلع من ليوا', payOnDelivery: 'الدفع عند الاستلام.',
+      producers: 'المنتجون', searchProducers: 'ابحث عن منتج أو منتجات', allCats: 'الكل', noMatch: 'ما في منتج يطابق بحثك. جرّب كلمة أو فئة ثانية.', nextRun: 'التوصيلة الجاية تطلع من ليوا', payOnDelivery: 'الدفع عند الاستلام.',
       notFound: 'المنتج غير موجود.', fromDemo: 'هذي البطاقة مطبوعة من النسخة التجريبية. <a href="#" data-demo>جرّب النسخة التجريبية</a> حتى تشوف هذا المنتج.', stallOnly: 'في البسطة فقط',
       savedTitle: 'تم الحفظ.', savedText: 'تقدر تطلب مرة ثانية في أي وقت من <a href="#/me">منتجاتي</a>. أضف الصفحة إلى الشاشة الرئيسية حتى تلقاها بسرعة.',
       orderNow: 'اطلب الآن', keepInTouch: 'خلك على تواصل مع', whySend: 'نرسل بياناتك لفريق سلة ليوا على واتساب حتى يوصّلون طلباتك. ولا شيء غير ذلك.',
@@ -214,12 +214,51 @@
   routes.home = function () {
     return sampleNote() +
       '<section class="hero"><div class="hero-toons">' + TOON.basket() + TOON.date() + '</div><div class="ar">سلة ليوا</div><h1>Liwa Basket</h1><p>' + T('heroText') + '</p></section>' +
-      '<h2>' + T('producers') + '</h2>' + (CAT.producers.length ? '<div class="plist">' + CAT.producers.map(function (p) {
-        return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(pmeta(p)) + '</span></a>';
-      }).join('') + '</div>' : '<div class="card muted">' + T('noProducers') + '<p style="margin-bottom:0">' + T('justLooking') + '</p></div>') +
+      '<h2>' + T('producers') + '</h2>' + (CAT.producers.length ? findBar() + '<div class="plist" id="plist">' + CAT.producers.map(function (p) {
+        return '<a class="pcard" href="#/p/' + p.code + '" style="--c:' + e(p.colour) + '" data-cat="' + e(p.category || '') + '" data-q="' + e(findText(p)) + '"><b>' + e(pname(p)) + '</b><span class="muted">' + e(pmeta(p)) + '</span></a>';
+      }).join('') + '</div><p class="muted" id="nomatch" hidden>' + T('noMatch') + '</p>' : '<div class="card muted">' + T('noProducers') + '<p style="margin-bottom:0">' + T('justLooking') + '</p></div>') +
       '<p class="muted small">' + runLine() + T('payOnDelivery') + '</p>';
   };
-  routes.home.bind = bindLang;
+  routes.home.bind = function () { bindLang(); bindFind(); };
+
+  // Search and category filter on the producer list (a tester asked for them on 19 December 2026).
+  // Matches names, categories, villages and product names in English and Arabic.
+  function fold(s) {
+    return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  }
+  function findText(p) {
+    return fold([p.name, p.nameAr, p.category, p.categoryAr, p.village, p.villageAr].concat(p.products.map(function (x) { return x.name + ' ' + (x.nameAr || ''); })).join(' '));
+  }
+  function findBar() {
+    var cats = [];
+    CAT.producers.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
+    var label = function (c) { var p = CAT.producers.find(function (x) { return x.category === c; }); return pfield(p, 'category'); };
+    return '<div class="find" id="find"><input type="search" id="findq" placeholder="' + e(T('searchProducers')) + '" aria-label="' + e(T('searchProducers')) + '" autocomplete="off">' +
+      (cats.length > 1 ? '<div class="cats" role="group">' + ['<button type="button" class="cat on" data-cat="">' + T('allCats') + '</button>'].concat(cats.map(function (c) {
+        return '<button type="button" class="cat" data-cat="' + e(c) + '">' + e(label(c)) + '</button>';
+      })).join('') + '</div>' : '') + '</div>';
+  }
+  function bindFind() {
+    var q = document.getElementById('findq'), list = document.getElementById('plist');
+    if (!q || !list) return;
+    var cat = '';
+    function apply() {
+      var words = fold(q.value).split(/\s+/).filter(Boolean), shown = 0;
+      list.querySelectorAll('.pcard').forEach(function (a) {
+        var ok = (!cat || a.getAttribute('data-cat') === cat) && words.every(function (w) { return a.getAttribute('data-q').indexOf(w) >= 0; });
+        a.hidden = !ok; if (ok) shown++;
+      });
+      document.getElementById('nomatch').hidden = shown > 0;
+    }
+    q.oninput = apply;
+    document.querySelectorAll('#find .cat').forEach(function (b) {
+      b.onclick = function () {
+        cat = b.getAttribute('data-cat');
+        document.querySelectorAll('#find .cat').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        apply();
+      };
+    });
+  }
 
   routes.p = function (code, q) {
     var p = C.producer(CAT, code);
