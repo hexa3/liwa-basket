@@ -1,10 +1,10 @@
 /* AI proxy (Cloudflare Worker). Lets the public app use the AI assistant without putting an
-   API key on anyone's phone: the key lives here as a secret (XAI_API_KEY).
+   API key on anyone's phone: the key lives here as a secret (GROQ_API_KEY).
    The app sends the same request shape it would send to the Anthropic Messages API. This worker
-   checks it, rebuilds it as an xAI (Grok) chat completion with a strict JSON schema, and turns the
+   checks it, rebuilds it as a Groq chat completion (an open model hosted by Groq) with a strict JSON schema, and turns the
    answer back into the shape the app reads, so app/ai.js needs no changes.
    It only forwards requests shaped like the app's, from the allowed origins. */
-const API = 'https://api.x.ai/v1/chat/completions';
+const API = 'https://api.groq.com/openai/v1/chat/completions';
 const MAX_INPUT = 12000; // characters of user text per request
 
 function json(obj, status, headers) {
@@ -32,19 +32,19 @@ export default {
     if (!msg || typeof msg.content !== 'string' || msg.content.length > MAX_INPUT || typeof b.system !== 'string' || b.system.length > MAX_INPUT || !fmt || fmt.type !== 'json_schema' || !fmt.schema) {
       return new Response('Request not allowed', { status: 400, headers: cors });
     }
-    if (!env.XAI_API_KEY) return json({ error: { message: 'The team proxy has no AI key set.' } }, 503, cors);
+    if (!env.GROQ_API_KEY) return json({ error: { message: 'The team proxy has no AI key set.' } }, 503, cors);
 
     // rebuild the request so callers cannot pick a model, raise limits or add tools
     const body = {
-      model: env.XAI_MODEL || 'grok-4-fast-non-reasoning',
-      max_tokens: 4000,
+      model: env.GROQ_MODEL || 'openai/gpt-oss-120b',
+      max_completion_tokens: 4000,
       temperature: 0.2,
       messages: [{ role: 'system', content: b.system }, { role: 'user', content: msg.content }],
       response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: fmt.schema } }
     };
     let r, j;
     try {
-      r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.XAI_API_KEY }, body: JSON.stringify(body) });
+      r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.GROQ_API_KEY }, body: JSON.stringify(body) });
       j = await r.json().catch(() => null);
     } catch {
       return json({ error: { message: 'The proxy could not reach the AI service.' } }, 502, cors);
@@ -57,6 +57,6 @@ export default {
     const choice = j && j.choices && j.choices[0];
     const m = choice && choice.message || {};
     const stop = m.refusal ? 'refusal' : choice && choice.finish_reason === 'length' ? 'max_tokens' : 'end_turn';
-    return json({ content: [{ type: 'text', text: m.content || '' }], stop_reason: stop, model: j.model, provider: 'xai' }, 200, cors);
+    return json({ content: [{ type: 'text', text: m.content || '' }], stop_reason: stop, model: j.model, provider: 'groq' }, 200, cors);
   }
 };
