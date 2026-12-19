@@ -194,7 +194,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team on 14 December, and what comes next because of them.
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected repeat sales, with sources and assumptions.
 - Outreach emails to Liwa Dates Co and Al Ghadeer UAE Crafts on 17 December. No partnership: neither has confirmed working with us.
-- A 3-minute demo video, linked at the top of this README.
+- A demo video (2:45), linked at the top of this README.
 - [docs/order-test.md](docs/order-test.md): one test order carried through every step on the live app, labelled as a test.
 - 34 automated tests, all passing.
 
