@@ -501,3 +501,32 @@ body[data-role=team] nav a:not([data-role~=team]) { display: none; }
 #view code { direction: ltr; unicode-bidi: isolate; }
 #view td[dir="ltr"] { white-space: nowrap; }
 .btn.small.again { display: inline-block; margin-top: 6px; }
+
+/* ---------- iPhone Duo, open (book pose): two pages, nothing on the fold ----------
+   Opened, the inner screen is about 951 x 620 CSS px with the fold down the middle. Safari reports the fold through the
+   Viewport Segments API (horizontal-viewport-segments: 2) only behind a feature flag for now, so the open screen is also
+   matched by its size on a touch device. Laptops (fine pointer) and iPads (wider or taller) keep the normal layout, and the
+   closed outer screen (382 px wide) keeps the phone layout. The gutter is centred on the fold and wider than the 40 pt band
+   iOS keeps around it. */
+@media (horizontal-viewport-segments: 2), (pointer: coarse) and (orientation: landscape) and (min-width: 860px) and (max-width: 1024px) and (max-height: 760px) {
+  :root { --fold: 52px; }
+  body { font-size: 15px; }
+  .demo-bar { text-align: start; padding-inline: 24px calc(50% + var(--fold) / 2); }
+  .top { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--fold); align-items: center; padding: 10px 24px 0; }
+  .top .sun, .top .cloud, .top .camel, .top .palm, .top .basket, .brand small, .brand .brk { display: none; }
+  .scene { height: 52px; }
+  .brand { margin: 0; min-width: 0; gap: 8px; padding-bottom: 14px; }
+  .brand strong { font-size: 26px; }
+  .brand .ar { font-size: 22px; }
+  nav { margin: 0; min-width: 0; max-width: none; padding: 4px 2px 16px; }
+  nav a { font-size: 15px; padding: 6px 13px 4px; }
+  main { max-width: none; padding: 16px 24px 8px; column-count: 2; column-gap: var(--fold); }
+  main > * { break-inside: avoid; }
+  main > h1:first-child, main > :first-child h1 { margin-top: 0; }
+  h1 { font-size: 27px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .foot { text-align: start; padding-inline: calc(50% + var(--fold) / 2) 24px; }
+  /* the sign-in card sits on the right page, the welcome on the left */
+  .gate { justify-content: flex-end; padding-inline: 24px; }
+  .gate-card { max-width: calc(50% - var(--fold) / 2 - 24px); margin: auto 0; }
+}
