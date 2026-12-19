@@ -1,0 +1,14 @@
+19/12/2026, 11:13 - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+19/12/2026, 11:13 - +971 50 000 0000: (Demo, not a real order or contact)
+Salam! I met Liwa Date Farm at Liwa festival and want to order again later.
+السلام عليكم، أحب أطلب مرة ثانية بعد المهرجان.
+#LB1|C|P01|Claude test (not a real customer)|971500000000|AUH|stall|1797664392756
+19/12/2026, 11:13 - +971 50 000 0000: (Demo, not a real order or contact)
+Liwa Basket order LB-ZU9FD
+From: Liwa Date Farm
+2 × Khalas dates (1 kg) = AED 80
+1 × Date paste (1 kg) = AED 25
+Delivery to Abu Dhabi city, Khalifa City A: AED 20
+Total: AED 125 (pay on delivery)
+Name: Claude test (not a real customer)
+#LB1|O|LB-ZU9FD|P01|Claude test (not a real customer)|971500000000|AUH|Khalifa City A|k1:2,k2:1|1797664394464
